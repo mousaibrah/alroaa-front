@@ -1,47 +1,5 @@
-/* Look and feel of the public site (white header, reveal on scroll, lifted
-   cards, WhatsApp button). Colours come from theme.css. */
-
-html {
-	scroll-behavior: smooth;
-}
-
-/* Header: white with a thin line, always. */
-.site-header {
-	background: color-mix(in oklab, var(--brand-surface) 96%, transparent);
-	backdrop-filter: blur(8px);
-	border-bottom: 1px solid var(--brand-border);
-}
-.site-header.is-solid {
-	box-shadow: 0 4px 18px color-mix(in oklab, var(--brand-primary-dark) 8%, transparent);
-}
-
-.site-nav-link {
-	position: relative;
-	color: var(--brand-text);
-	padding: 0.5rem 0.9rem;
-	border-radius: var(--brand-radius);
-	font-weight: 500;
-	font-size: 0.98rem;
-	transition: 0.2s;
-	white-space: nowrap;
-}
-.site-nav-link:hover {
-	background: var(--brand-sand);
-	color: var(--brand-primary);
-}
-.site-nav-link.is-active {
-	color: var(--brand-primary);
-	font-weight: 700;
-}
-.site-nav-link.is-active::after {
-	content: '';
-	position: absolute;
-	inset-inline: 0.9rem;
-	bottom: 0;
-	height: 2px;
-	border-radius: 2px;
-	background: var(--brand-secondary);
-}
+/* Small behaviours on top of the design (styles/design.css): reveal on
+   scroll, lifted cards, the WhatsApp button. Colours come from theme.css. */
 
 /* Fades in when scrolled into view (see hooks/useScrollReveal.ts). */
 .reveal {
@@ -93,8 +51,7 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
 	.whatsapp-pulse,
-	.lift,
-	.site-nav-link {
+	.lift {
 		animation: none !important;
 		transition: none !important;
 	}

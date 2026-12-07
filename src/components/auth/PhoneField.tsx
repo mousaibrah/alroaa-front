@@ -1,9 +1,6 @@
 import type { InputHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { COUNTRY_CODES, countryLabel } from '../../utils/phone';
-import SimpleSelect from '../common/SimpleSelect';
 
 interface PhoneFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 	id: string;
@@ -30,31 +27,34 @@ export default function PhoneField({
 	if (!codes.includes(countryCode)) codes.push(countryCode);
 
 	return (
-		<div className="grid gap-1.5">
-			<Label htmlFor={id}>{label}</Label>
+		<div className="form-row">
+			<label htmlFor={id}>{label}</label>
 			<div dir="ltr" className="flex gap-2">
-				<SimpleSelect
+				<select
 					aria-label={t('phone.countryCode')}
 					value={countryCode}
-					onValueChange={onCountryCodeChange}
-					options={codes.map((code) => ({ value: code, label: countryLabel(code) }))}
-					className="w-32 shrink-0"
-				/>
-				<Input
+					onChange={(e) => onCountryCodeChange(e.target.value)}
+					style={{ width: '8.5rem', flexShrink: 0 }}>
+					{codes.map((code) => (
+						<option key={code} value={code}>
+							{countryLabel(code)}
+						</option>
+					))}
+				</select>
+				<input
 					id={id}
 					type="tel"
 					inputMode="tel"
 					autoComplete="tel-national"
 					placeholder={countryCode === '+966' ? '05XXXXXXXX' : undefined}
-					className="text-start"
 					aria-invalid={error ? true : undefined}
 					{...inputProps}
 				/>
 			</div>
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<span role="alert" className="err show">
 					{t(error as never)}
-				</p>
+				</span>
 			)}
 		</div>
 	);

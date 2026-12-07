@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { enrollInCourse } from '../../api/enrollments';
 
 interface Props {
@@ -29,8 +28,12 @@ export default function EnrollButton({ courseId, free, onEnrolled, className }: 
 	};
 
 	return (
-		<Button type="button" onClick={() => void enroll()} disabled={busy} className={className}>
+		<button
+			type="button"
+			onClick={() => void enroll()}
+			disabled={busy}
+			className={className ?? 'btn btn-primary'}>
 			{busy ? t('courses.enrolling') : free ? t('courses.enrollFree') : t('courses.enroll')}
-		</Button>
+		</button>
 	);
 }

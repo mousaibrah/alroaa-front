@@ -2,8 +2,16 @@
 // are in the i18n files under `site.*`, keyed by the ids below.
 
 export const CONTACT = {
-	phones: ['966595727858', '966595612754'],
+	// Main line, projects
+	phones: ['966595727858', '966595795505'],
+	// Sales and business development
+	sales: '966582046911',
 	email: 'info@rnec.sa',
+	website: 'https://rnec.sa/',
+	// Commercial registration of Alroaa Natural Trading Company
+	cr: '1009092811',
+	// Company profile (PDF) linked from the consulting page
+	profileUrl: 'https://drive.google.com/file/d/1XJHd34bfBH7WJobYSG4gA9-AWIB8-bRW/view',
 	social: {
 		X: 'https://x.com/rnec2024',
 		Instagram: 'https://instagram.com/rnec.2024',

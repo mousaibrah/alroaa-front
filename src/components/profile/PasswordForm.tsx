@@ -3,8 +3,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { changePassword } from '../../api/users';
 import { useAuth } from '../../auth/useAuth';
 import { passwordSchema, type PasswordFormValues } from '../../schemas/profile.schema';
@@ -45,43 +43,41 @@ export default function PasswordForm() {
 	};
 
 	return (
-		<Card>
-			<CardContent>
-				<form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-					<h2 className="text-xl font-bold text-primary-dark">{t('account.passwordTitle')}</h2>
-					<ErrorBanner message={error ? t(error as never) : null} />
+		<div className="panel">
+			<form onSubmit={handleSubmit(onSubmit)} noValidate>
+				<h2 style={{ marginTop: 0 }}>{t('account.passwordTitle')}</h2>
+				<ErrorBanner message={error ? t(error as never) : null} />
+				<FormField
+					id="account-current-password"
+					type="password"
+					autoComplete="current-password"
+					label={t('account.currentPassword')}
+					error={errors.currentPassword?.message}
+					{...register('currentPassword')}
+				/>
+				<div className="form-grid-2">
 					<FormField
-						id="account-current-password"
+						id="account-new-password"
 						type="password"
-						autoComplete="current-password"
-						label={t('account.currentPassword')}
-						error={errors.currentPassword?.message}
-						{...register('currentPassword')}
+						autoComplete="new-password"
+						label={t('account.newPassword')}
+						error={errors.newPassword?.message}
+						{...register('newPassword')}
 					/>
-					<div className="grid gap-4 sm:grid-cols-2">
-						<FormField
-							id="account-new-password"
-							type="password"
-							autoComplete="new-password"
-							label={t('account.newPassword')}
-							error={errors.newPassword?.message}
-							{...register('newPassword')}
-						/>
-						<FormField
-							id="account-confirm-password"
-							type="password"
-							autoComplete="new-password"
-							label={t('register.confirmPassword')}
-							error={errors.confirmPassword?.message}
-							{...register('confirmPassword')}
-						/>
-					</div>
-					<p className="text-xs text-muted-foreground">{t('account.signsOutOthers')}</p>
-					<Button type="submit" disabled={isSubmitting}>
-						{isSubmitting ? t('admin.saving') : t('account.changePassword')}
-					</Button>
-				</form>
-			</CardContent>
-		</Card>
+					<FormField
+						id="account-confirm-password"
+						type="password"
+						autoComplete="new-password"
+						label={t('register.confirmPassword')}
+						error={errors.confirmPassword?.message}
+						{...register('confirmPassword')}
+					/>
+				</div>
+				<p className="small muted">{t('account.signsOutOthers')}</p>
+				<button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+					{isSubmitting ? t('admin.saving') : t('account.changePassword')}
+				</button>
+			</form>
+		</div>
 	);
 }

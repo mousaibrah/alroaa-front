@@ -1,29 +1,26 @@
-import { BookOpen, ChevronDown, ClipboardCheck, Clock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
 import { paths } from '@/routes/paths';
 import { ApiError } from '../api/client';
-import { getCourse } from '../api/courses';
+import { fetchAllCourses, getCourse } from '../api/courses';
 import { Permission } from '../auth/permissions';
 import { useAuth } from '../auth/useAuth';
+import CourseCard from '../components/courses/CourseCard';
 import EnrollButton from '../components/courses/EnrollButton';
 import ExamList from '../components/courses/ExamList';
-import ProgressBar from '../components/courses/ProgressBar';
 import UnlockButton from '../components/courses/UnlockButton';
 import VideoPlayer from '../components/video/VideoPlayer';
 import { CourseDetailSkeleton } from '../components/feedback/skeletons';
+import { CtaConsult } from '../components/site/Cta';
+import { Breadcrumb } from '../components/site/PageHead';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { formatDuration, formatPrice } from '../utils/format';
+import { formatPrice } from '../utils/format';
 import { useLocalize } from '../hooks/useLocalize';
 
-// Photos (public/assets/img/<name>.webp) used until a program has its own thumbnail.
-const PHOTOS = ['records', 'audit', 'mgmt', 'park', 'tests', 'rehab'] as const;
+type Tab = 'overview' | 'content' | 'exams';
 
 // The page a learner sees before opening the lessons: what the program is,
 // what is inside it, and the one action that fits their situation (enroll,
@@ -35,7 +32,9 @@ export default function CourseOverviewPage() {
 	const courseId = Number(id);
 	const navigate = useNavigate();
 	const { user, role, hasPermission, isAuthenticated } = useAuth();
-	const [tab, setTab] = useState('overview');
+	const [tab, setTab] = useState<Tab>('overview');
+	// Curriculum sections that are open; the first one starts open.
+	const [openSections, setOpenSections] = useState<Set<number> | null>(null);
 
 	const {
 		data: course,
@@ -43,19 +42,25 @@ export default function CourseOverviewPage() {
 		loading,
 		reload,
 	} = useApiQuery((signal) => getCourse(courseId, signal), `course:${courseId}`);
+	// Shared with the programs page; used for the "related programs" row.
+	const catalogue = useApiQuery((signal) => fetchAllCourses({}, signal), 'courses:published', {
+		staleMs: 60_000,
+	});
 	usePageTitle(course ? l(course, 'title') : t('courses.title'));
 
 	if (loading) return <CourseDetailSkeleton />;
 	if (error != null || !course) {
 		const notFound = error instanceof ApiError && error.status === 404;
 		return (
-			<section className="text-center">
-				<p className="mb-4 text-foreground">
-					{t(notFound ? 'courses.notFound' : 'courses.loadError')}
-				</p>
-				<Button asChild variant="link">
-					<Link to={paths.courses}>{t('courses.back')}</Link>
-				</Button>
+			<section className="section">
+				<div className="container">
+					<div className="empty">
+						<h3>{t(notFound ? 'courses.notFound' : 'courses.loadError')}</h3>
+						<Link className="btn btn-outline btn-sm" to={paths.courses}>
+							{t('courses.back')}
+						</Link>
+					</div>
+				</div>
 			</section>
 		);
 	}
@@ -68,59 +73,73 @@ export default function CourseOverviewPage() {
 
 	const lessons = course.sections.flatMap((s) => s.lessons);
 	const completed = lessons.filter((l) => l.completed).length;
-	const totalSec = lessons.reduce((sum, l) => sum + (l.durationSec ?? 0), 0);
-	const minutes = Math.round(totalSec / 60);
+	const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
+	const minutesOf = (sec: number) => Math.round(sec / 60);
+	const totalMinutes = minutesOf(lessons.reduce((sum, l) => sum + (l.durationSec ?? 0), 0));
 	const duration =
-		minutes === 0
+		totalMinutes === 0
 			? null
-			: minutes < 60
-				? t('courses.durationMinutes', { value: minutes })
-				: t('courses.durationHours', { value: Math.round(minutes / 6) / 10 });
-	const photo = PHOTOS[course.id % PHOTOS.length];
+			: totalMinutes < 60
+				? t('courses.durationMinutes', { value: totalMinutes })
+				: t('courses.durationHours', { value: Math.round(totalMinutes / 6) / 10 });
 
 	const learn = paths.learn(course.id);
 	const started = completed > 0;
+	const title = l(course, 'title');
+	const description = l(course, 'description');
+	const opened = openSections ?? new Set(course.sections.slice(0, 1).map((s) => s.id));
+	const toggleSection = (sectionId: number) => {
+		const next = new Set(opened);
+		if (next.has(sectionId)) next.delete(sectionId);
+		else next.add(sectionId);
+		setOpenSections(next);
+	};
+	const related = (catalogue.data ?? []).filter((c) => c.id !== course.id).slice(0, 3);
+	const lessonCount = (n: number) => t('courses.lessonCount', { count: n });
 
-	// The one action of the side card.
+	const copyLink = async () => {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			toast.success(t('courses.share.copied'));
+		} catch {
+			toast.error(window.location.href);
+		}
+	};
+
+	// The one action of the purchase card.
 	const action = !isAuthenticated ? (
 		// Guests can read the programme; opening the lessons needs an account.
-		<div className="space-y-2">
-			<p className="text-sm text-muted-foreground">{t('courses.signInToLearn')}</p>
-			<Button asChild size="lg" className="w-full">
-				<Link to={paths.login} state={{ from: { pathname: learn } }}>
-					{t('nav.login')}
-				</Link>
-			</Button>
-			<Button asChild variant="outline" size="lg" className="w-full">
-				<Link to={paths.register} state={{ from: { pathname: learn } }}>{t('nav.register')}</Link>
-			</Button>
-		</div>
+		<>
+			<p className="small muted">{t('courses.signInToLearn')}</p>
+			<Link className="btn btn-primary btn-lg btn-block" to={paths.register} state={{ from: { pathname: learn } }}>
+				{t('nav.register')}
+			</Link>
+			<Link className="btn btn-ghost btn-block mt-2" to={paths.login} state={{ from: { pathname: learn } }}>
+				{t('nav.login')}
+			</Link>
+		</>
 	) : canManage ? (
-		<div className="space-y-2">
-			<Button asChild size="lg" className="w-full">
-				<Link to={learn}>{t('courses.previewLessons')}</Link>
-			</Button>
-			<Button asChild variant="outline" size="lg" className="w-full">
-				<Link to={paths.adminCourse(course.id)}>{t('admin.manage')}</Link>
-			</Button>
-		</div>
+		<>
+			<Link className="btn btn-primary btn-lg btn-block" to={learn}>
+				{t('courses.previewLessons')}
+			</Link>
+			<Link className="btn btn-ghost btn-block mt-2" to={paths.adminCourse(course.id)}>
+				{t('admin.manage')}
+			</Link>
+		</>
 	) : course.hasAccess ? (
-		<div className="space-y-2">
-			{course.paymentRequired ? (
-				<>
-					<UnlockButton courseId={course.id} price={price} className="h-12 w-full text-base" />
-					<Button asChild variant="outline" size="lg" className="w-full">
-						<Link to={learn}>{t('courses.freeLessonsOpen')}</Link>
-					</Button>
-				</>
-			) : (
-				<Button asChild size="lg" className="w-full">
-					<Link to={learn}>
-						{started ? t('courses.continueLearning') : t('courses.startLearning')}
-					</Link>
-				</Button>
-			)}
-		</div>
+		course.paymentRequired ? (
+			<>
+				<UnlockButton courseId={course.id} price={price} className="btn btn-gold btn-lg btn-block" />
+				<Link className="btn btn-ghost btn-block mt-2" to={learn}>
+					{t('courses.freeLessonsOpen')}
+				</Link>
+			</>
+		) : (
+			<Link className="btn btn-primary btn-lg btn-block" to={learn}>
+				{started ? t('courses.continueLearning') : t('courses.startLearning')}
+			</Link>
+		)
 	) : canEnroll ? (
 		<EnrollButton
 			courseId={course.id}
@@ -129,189 +148,270 @@ export default function CourseOverviewPage() {
 				reload();
 				void navigate(learn);
 			}}
-			className="h-12 w-full text-base"
+			className="btn btn-primary btn-lg btn-block"
 		/>
 	) : (
-		<p className="text-sm text-muted-foreground">{t('courses.cannotEnroll')}</p>
+		<p className="small muted">{t('courses.cannotEnroll')}</p>
 	);
 
-	const tabKeys: ('overview' | 'content' | 'exams')[] = [
-		'overview',
-		'content',
-		...(course.exams.length > 0 ? (['exams'] as const) : []),
-	];
-	const lessonCount = (n: number) => t('courses.lessonCount', { count: n });
+	const tabKeys: Tab[] = ['overview', 'content', ...(course.exams.length > 0 ? (['exams'] as const) : [])];
+	const before = t('courses.before.items', { returnObjects: true }) as string[];
 
 	return (
-		<div className="w-full max-w-7xl self-start px-1 py-6">
-			<nav aria-label={t('courses.breadcrumb')} className="mb-6 text-sm text-muted-foreground">
-				<Link to={paths.home} className="hover:text-primary hover:underline">
-					{t('nav.home')}
-				</Link>
-				<span aria-hidden> / </span>
-				<Link to={paths.courses} className="hover:text-primary hover:underline">
-					{t('courses.title')}
-				</Link>
-				<span aria-hidden> / </span>
-				<span className="text-foreground">{l(course, 'title')}</span>
-			</nav>
-
-			<div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
-				<div className="min-w-0">
-					<Badge variant="secondary" className="bg-card text-primary">
-						{isFree ? t('courses.free') : t('courses.paidTag')}
-					</Badge>
-					<h1 className="mt-4 text-3xl font-extrabold text-primary-dark md:text-4xl">
-						{l(course, 'title')}
-					</h1>
-					{l(course, 'description') && (
-						<p className="mt-4 max-w-2xl text-lg leading-8 text-foreground/80">
-							{l(course, 'description')}
-						</p>
-					)}
-					{/* Public intro video: plays for everyone, no enrollment needed. */}
-					{course.introVideoUrl && (
-						<section aria-label={t('courses.introVideo')} className="mt-6 max-w-3xl">
-							<VideoPlayer
-								source={{ url: course.introVideoUrl, kind: 'file', expiresAt: null }}
-								poster={course.thumbnailUrl ?? undefined}
-							/>
-						</section>
-					)}
-					<p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-foreground/80">
-						{lessons.length > 0 && <span>{lessonCount(lessons.length)}</span>}
-						{duration && <span>{duration}</span>}
-						{course.exams.length > 0 && (
-							<span>{t('courses.examCount', { count: course.exams.length })}</span>
-						)}
-					</p>
-
-					{isLearner && lessons.length > 0 && (
-						<div className="mt-5 max-w-md">
-							<ProgressBar
-								value={completed / lessons.length}
-								label={t('courses.progress', { done: completed, total: lessons.length })}
-							/>
+		<>
+			<section className="course-hero">
+				<div className="container">
+					<div>
+						<Breadcrumb
+							light
+							crumbs={[
+								{ label: t('nav.home'), to: paths.home },
+								{ label: t('courses.title'), to: paths.courses },
+								{ label: title },
+							]}
+						/>
+						<div className="ch-badges">
+							<span>{isFree ? t('courses.free') : t('courses.paidTag')}</span>
+							{isLearner && <span>{t('courses.enrolledBadge')}</span>}
+							{course.status !== 'published' && <span>{t(`courses.status.${course.status}`)}</span>}
+							{course.exams.length > 0 && <span>{t('courses.includes.certificate')}</span>}
 						</div>
-					)}
+						<h1>{title}</h1>
+						{description && <p className="ch-sub">{description}</p>}
+						<div className="ch-meta">
+							{lessons.length > 0 && (
+								<span>
+									<b>{lessons.length}</b> {t('courses.facts.lessons')}
+								</span>
+							)}
+							{course.sections.length > 0 && (
+								<span>
+									<b>{course.sections.length}</b> {t('courses.sections')}
+								</span>
+							)}
+							{duration && (
+								<span>
+									{t('courses.facts.duration')}: <b>{duration}</b>
+								</span>
+							)}
+							{course.exams.length > 0 && (
+								<span>{t('courses.examCount', { count: course.exams.length })}</span>
+							)}
+						</div>
+					</div>
 
-					<Tabs value={tab} onValueChange={setTab} className="mt-8 gap-0">
-						<TabsList variant="line" className="h-auto w-full justify-start gap-6 border-b p-0">
+					<div className="purchase-card">
+						<div className="pc-price">
+							<b>{isFree ? t('courses.free') : price}</b>
+						</div>
+						{isFree && <span className="pc-off">{t('courses.freeAccess')}</span>}
+						{isLearner && lessons.length > 0 && (
+							<div className="mb-3.5">
+								<div className="progress-bar" aria-label={t('courses.progress', { done: completed, total: lessons.length })}>
+									<i style={{ width: `${percent}%` }} />
+								</div>
+								<span className="small muted">{t('courses.progress', { done: completed, total: lessons.length })}</span>
+							</div>
+						)}
+						{action}
+						<ul className="pc-list">
+							{lessons.length > 0 && (
+								<li>{t('courses.includes.lessons', { count: lessons.length, sections: course.sections.length })}</li>
+							)}
+							{course.exams.length > 0 && <li>{t('courses.includes.exam')}</li>}
+							{course.exams.length > 0 && <li>{t('courses.includes.certificate')}</li>}
+							<li>{t('courses.includes.anywhere')}</li>
+						</ul>
+					</div>
+				</div>
+			</section>
+
+			<section className="section tight">
+				<div className="container grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+					<div className="min-w-0">
+						<div className="tabs" role="tablist" aria-label={t('courses.curriculum')}>
 							{tabKeys.map((key) => (
-								<TabsTrigger
+								<button
 									key={key}
-									value={key}
-									className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-1 pb-3 text-base text-muted-foreground data-active:border-brand-secondary data-active:font-bold data-active:text-primary-dark">
+									type="button"
+									className="tab"
+									role="tab"
+									aria-selected={tab === key}
+									onClick={() => setTab(key)}>
 									{t(`courses.tabs.${key}`)}
-								</TabsTrigger>
+								</button>
 							))}
-						</TabsList>
+						</div>
 
-						{/* Overview: about + the outline, one row per section */}
-						<TabsContent value="overview" className="pt-6">
-							<h2 className="mb-4 text-xl font-bold text-primary-dark">
-								{t('courses.curriculum')}
-							</h2>
-							{course.sections.length === 0 ? (
-								<p className="text-sm text-muted-foreground">{t('courses.noSections')}</p>
-							) : (
-								<Card className="gap-0 rounded-2xl py-2">
-									<ul className="divide-y px-5">
-										{course.sections.map((section, i) => (
+						{tab === 'overview' && (
+							<div className="tab-panel" role="tabpanel">
+								<h2>{t('courses.about')}</h2>
+								{description && <p>{description}</p>}
+								{/* Public intro video: plays for everyone, no enrollment needed. */}
+								{course.introVideoUrl && (
+									<section aria-label={t('courses.introVideo')} className="mt-4 overflow-hidden rounded-xl">
+										<VideoPlayer
+											source={{ url: course.introVideoUrl, kind: 'file', expiresAt: null }}
+											poster={course.thumbnailUrl ?? undefined}
+										/>
+									</section>
+								)}
+								<h3 className="mt-6">{t('courses.curriculum')}</h3>
+								{course.sections.length === 0 ? (
+									<p className="small muted">{t('courses.noSections')}</p>
+								) : (
+									<ul className="outcomes">
+										{course.sections.map((section) => (
 											<li key={section.id}>
 												<button
 													type="button"
-													onClick={() => setTab('content')}
-													className="flex w-full items-center justify-between gap-4 py-4 text-start transition hover:text-primary">
-													<span className="font-medium">
-														{String(i + 1).padStart(2, '0')} · {l(section, 'title')}
-													</span>
-													<span className="flex shrink-0 items-center gap-1 text-sm font-bold">
-														{lessonCount(section.lessons.length)}
-														<ChevronDown className="size-4" aria-hidden />
-													</span>
+													className="cursor-pointer border-0 bg-transparent p-0 text-start text-inherit"
+													onClick={() => {
+														setTab('content');
+														setOpenSections(new Set([section.id]));
+													}}>
+													{l(section, 'title')} · <span className="muted">{lessonCount(section.lessons.length)}</span>
 												</button>
 											</li>
 										))}
 									</ul>
-								</Card>
-							)}
-						</TabsContent>
+								)}
+							</div>
+						)}
 
-						{/* Content: every lesson of every section */}
-						<TabsContent value="content" className="space-y-4 pt-6">
-							{course.sections.length === 0 && (
-								<p className="text-sm text-muted-foreground">{t('courses.noSections')}</p>
-							)}
-							{course.sections.map((section, i) => (
-								<Card key={section.id} className="gap-0 rounded-2xl py-0">
-									<h2 className="border-b bg-sand px-5 py-3 font-bold text-primary-dark">
-										{String(i + 1).padStart(2, '0')} · {l(section, 'title')}
-									</h2>
-									<ul className="divide-y px-5">
-										{section.lessons.map((lesson) => (
-											<li
-												key={lesson.id}
-												className="flex items-center justify-between gap-3 py-3 text-sm">
-												<span>{l(lesson, 'title')}</span>
-												<span className="flex shrink-0 items-center gap-2 text-muted-foreground">
-													{!isFree && lesson.isPreview && (
-														<Badge variant="secondary" className="bg-sand text-primary">
-															{t('courses.preview')}
-														</Badge>
-													)}
-													{formatDuration(lesson.durationSec)}
-												</span>
-											</li>
-										))}
-									</ul>
-								</Card>
-							))}
-						</TabsContent>
+						{tab === 'content' && (
+							<div className="tab-panel" role="tabpanel">
+								<h2>{t('courses.tabs.content')}</h2>
+								{course.sections.length === 0 ? (
+									<p className="small muted">{t('courses.noSections')}</p>
+								) : (
+									<>
+										<p className="small muted">
+											{t('courses.curriculumSummary', {
+												sections: course.sections.length,
+												lessons: lessons.length,
+												duration: duration ? ` · ${duration}` : '',
+											})}
+										</p>
+										<div className="accordion mt-4">
+											{course.sections.map((section, i) => {
+												const expanded = opened.has(section.id);
+												const sectionMinutes = minutesOf(
+													section.lessons.reduce((sum, l) => sum + (l.durationSec ?? 0), 0)
+												);
+												return (
+													<div key={section.id} className="acc-item">
+														<button
+															type="button"
+															className="acc-head"
+															aria-expanded={expanded}
+															onClick={() => toggleSection(section.id)}>
+															<span className="an">{i + 1}</span>
+															{l(section, 'title')}
+															<span className="am">
+																{lessonCount(section.lessons.length)}
+																{sectionMinutes > 0 && ` · ${t('courses.lessonsShort', { count: sectionMinutes })}`}
+															</span>
+															<span className="car" aria-hidden>
+																▾
+															</span>
+														</button>
+														<div className={expanded ? 'acc-body open' : 'acc-body'}>
+															{section.lessons.map((lesson) => {
+																// Enrolled: locked until the previous lesson is done, or paid
+																// content. Visitors: everything but the free lessons.
+																const showLock = course.hasAccess
+																	? lesson.locked || lesson.paymentRequired
+																	: !isFree && !lesson.isPreview;
+																return (
+																	<div key={lesson.id} className="lesson-row">
+																		<span className="lr-ic" aria-hidden>
+																			{lesson.completed ? '✓' : lesson.lessonType === 'video' ? '▶' : '≡'}
+																		</span>
+																		<span className="lr-t">{l(lesson, 'title')}</span>
+																		{!isFree && lesson.isPreview && (
+																			<span className="lr-free">{t('courses.preview')}</span>
+																		)}
+																		{showLock && (
+																			<span className="lr-lock" aria-label={t('courses.locked')}>
+																				🔒
+																			</span>
+																		)}
+																		{lesson.durationSec ? (
+																			<span className="lr-d">
+																				{t('courses.lessonsShort', { count: Math.max(1, minutesOf(lesson.durationSec)) })}
+																			</span>
+																		) : null}
+																	</div>
+																);
+															})}
+														</div>
+													</div>
+												);
+											})}
+										</div>
+									</>
+								)}
+							</div>
+						)}
 
-						{course.exams.length > 0 && (
-							<TabsContent value="exams" className="pt-6">
+						{tab === 'exams' && course.exams.length > 0 && (
+							<div className="tab-panel" role="tabpanel">
 								<ExamList exams={course.exams} />
-							</TabsContent>
+							</div>
 						)}
-					</Tabs>
-				</div>
+					</div>
 
-				{/* Side card */}
-				<aside className="rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-24">
-					<h2 className="mb-4 text-xl font-bold text-primary-dark">{t('courses.startJourney')}</h2>
-					<img
-						src={course.thumbnailUrl ?? `/assets/img/${photo}.webp`}
-						alt=""
-						className="aspect-video w-full rounded-xl border-b-4 border-brand-secondary object-cover"
-					/>
-					<p className="mt-5 mb-4 text-3xl font-extrabold text-primary-dark">
-						{isFree ? t('courses.free') : price}
-					</p>
-					{action}
-					<dl className="mt-5 space-y-2 border-t-2 border-primary-dark/80 pt-4 text-sm text-foreground/80">
-						<div className="flex items-center gap-2">
-							<BookOpen className="size-4 text-primary" aria-hidden />
-							<dt>{t('courses.facts.lessons')}:</dt>
-							<dd>{lessons.length}</dd>
+					<aside>
+						<div className="panel">
+							<h3 style={{ marginTop: 0 }}>{t('courses.before.title')}</h3>
+							<ul className="pc-list" style={{ margin: 0 }}>
+								{before.map((item) => (
+									<li key={item}>{item}</li>
+								))}
+							</ul>
 						</div>
-						{duration && (
-							<div className="flex items-center gap-2">
-								<Clock className="size-4 text-primary" aria-hidden />
-								<dt>{t('courses.facts.duration')}:</dt>
-								<dd>{duration}</dd>
+						<div className="panel mt-6">
+							<h3 style={{ marginTop: 0 }}>{t('courses.share.title')}</h3>
+							<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+								<button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyLink()}>
+									{t('courses.share.copy')}
+								</button>
+								<Link className="btn btn-ghost btn-sm" to={paths.contact}>
+									{t('courses.share.ask')}
+								</Link>
 							</div>
-						)}
-						{course.exams.length > 0 && (
-							<div className="flex items-center gap-2">
-								<ClipboardCheck className="size-4 text-primary" aria-hidden />
-								<dt>{t('courses.facts.exams')}:</dt>
-								<dd>{course.exams.length}</dd>
+						</div>
+						<div className="panel mt-6" style={{ background: '#fdf9ef', borderColor: '#e6dcc2' }}>
+							<h3 style={{ marginTop: 0, color: '#7d6a38' }}>{t('courses.business.title')}</h3>
+							<p className="small">{t('courses.business.text')}</p>
+							<Link className="btn btn-outline btn-sm" to={paths.services}>
+								{t('courses.business.more')}
+							</Link>
+						</div>
+					</aside>
+				</div>
+			</section>
+
+			{related.length > 0 && (
+				<section className="section alt">
+					<div className="container">
+						<div className="sec-head">
+							<div className="sh-l">
+								<span className="eyebrow">{t('courses.related.eyebrow')}</span>
+								<h2>{t('courses.related.title')}</h2>
 							</div>
-						)}
-					</dl>
-				</aside>
-			</div>
-		</div>
+						</div>
+						<div className="grid grid-3">
+							{related.map((c) => (
+								<CourseCard key={c.id} course={c} />
+							))}
+						</div>
+					</div>
+				</section>
+			)}
+
+			<CtaConsult />
+		</>
 	);
 }

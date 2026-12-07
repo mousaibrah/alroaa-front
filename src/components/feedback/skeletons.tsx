@@ -1,31 +1,29 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { LoadingRegion, Skeleton } from './Skeleton';
 
-export function CourseGridSkeleton({ count = 6 }: { count?: number }) {
+export function CourseGridSkeleton({ count = 6, columns = 3 }: { count?: number; columns?: 3 | 4 }) {
 	return (
 		<LoadingRegion>
-			<ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			<div className={`grid grid-${columns}`}>
 				{Array.from({ length: count }, (_, i) => (
-					<li key={i} className="flex">
-						<Card className="h-full w-full gap-0 py-0">
-							<Skeleton className="aspect-video w-full rounded-none" />
-							<CardContent className="space-y-3 py-4">
-								<Skeleton className="h-4 w-3/4" />
-								<Skeleton className="h-3 w-full" />
-								<Skeleton className="h-3 w-2/3" />
-								<Skeleton className="mt-4 h-4 w-16" />
-							</CardContent>
-						</Card>
-					</li>
+					<div key={i} className="course-card">
+						<Skeleton className="aspect-video w-full rounded-none" />
+						<div className="cc-body">
+							<Skeleton className="h-3 w-1/3" />
+							<Skeleton className="h-4 w-3/4" />
+							<Skeleton className="h-3 w-full" />
+							<Skeleton className="mt-4 h-4 w-16" />
+						</div>
+					</div>
 				))}
-			</ul>
+			</div>
 		</LoadingRegion>
 	);
 }
 
 export function CourseDetailSkeleton() {
 	return (
-		<LoadingRegion className="w-full max-w-5xl self-start py-4">
+		<LoadingRegion className="container py-10">
 			<Skeleton className="h-4 w-32" />
 			<Skeleton className="mt-4 h-7 w-1/2" />
 			<Skeleton className="mt-3 h-4 w-2/3" />
@@ -78,7 +76,7 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
 
 export function AdminCourseSkeleton() {
 	return (
-		<LoadingRegion className="w-full max-w-5xl self-start py-4">
+		<LoadingRegion className="container py-10">
 			<Skeleton className="h-4 w-28" />
 			<div className="mt-4 flex items-center justify-between gap-4">
 				<Skeleton className="h-7 w-1/3" />
@@ -94,7 +92,7 @@ export function AdminCourseSkeleton() {
 
 export function QuestionsSkeleton() {
 	return (
-		<LoadingRegion className="mx-auto w-full max-w-3xl space-y-4 py-4">
+		<LoadingRegion className="mx-auto w-full max-w-3xl space-y-4 px-5 py-10">
 			<Card>
 				<CardContent className="space-y-3">
 					<Skeleton className="h-5 w-1/3" />
@@ -117,7 +115,7 @@ export function QuestionsSkeleton() {
 
 export function CheckoutSkeleton() {
 	return (
-		<LoadingRegion className="mx-auto w-full max-w-md self-start py-8">
+		<LoadingRegion className="mx-auto w-full max-w-md px-5 py-10">
 			<Card>
 				<CardContent className="space-y-5">
 					<Skeleton className="h-6 w-1/3" />

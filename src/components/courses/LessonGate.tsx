@@ -1,9 +1,7 @@
-import { Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent } from '@/components/ui/card';
 
-// Panel shown in the player area when the selected lesson can't be opened yet:
+// Shown in the player area when the selected lesson can't be opened yet:
 // either the visitor isn't enrolled, or the lesson is paid content.
 export default function LessonGate({
 	title,
@@ -18,19 +16,20 @@ export default function LessonGate({
 }) {
 	const { t } = useTranslation();
 	return (
-		<Card className="motion-safe:animate-fade-in">
-			<CardContent className="flex flex-col items-center gap-3 py-4 text-center">
-				<span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-					<Lock aria-hidden className="size-5" />
-				</span>
-				<p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-					<span className="sr-only">{t('courses.locked')}: </span>
-					{lessonTitle}
+		<div className="player motion-safe:animate-fade-in" style={{ aspectRatio: 'auto', minHeight: 320 }}>
+			<span className="p-label">
+				<span className="sr-only">{t('courses.locked')}: </span>
+				🔒 {lessonTitle}
+			</span>
+			<div className="flex max-w-md flex-col items-center gap-3 px-6 py-14 text-center">
+				<h2 className="text-white" style={{ margin: 0 }}>
+					{title}
+				</h2>
+				<p className="small" style={{ color: '#cfe0d4', margin: 0 }}>
+					{body}
 				</p>
-				<h2 className="text-lg font-semibold text-foreground">{title}</h2>
-				<p className="max-w-md text-sm text-muted-foreground">{body}</p>
 				{children}
-			</CardContent>
-		</Card>
+			</div>
+		</div>
 	);
 }

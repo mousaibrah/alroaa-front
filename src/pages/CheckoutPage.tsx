@@ -1,10 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getCourse } from '../api/courses';
 import { confirmMockPayment, getPayment } from '../api/payments';
 import type { Payment } from '../types/enrollment';
@@ -12,6 +8,8 @@ import { formatPrice } from '../utils/format';
 import { fetchQuery } from '@/lib/queryCache';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { CheckoutSkeleton } from '../components/feedback/skeletons';
+import { coverClass } from '../components/courses/cover';
+import PageHead from '../components/site/PageHead';
 import { paths } from '@/routes/paths';
 import { toast } from 'sonner';
 import { useLocalize } from '../hooks/useLocalize';
@@ -40,11 +38,15 @@ export default function CheckoutPage() {
 	if (loading) return <CheckoutSkeleton />;
 	if (error != null || !data) {
 		return (
-			<section className="text-center">
-				<p className="mb-4 text-foreground">{t('checkout.loadError')}</p>
-				<Link to={paths.courses} className="text-sm font-medium text-primary hover:underline">
-					{t('courses.back')}
-				</Link>
+			<section className="section">
+				<div className="container">
+					<div className="empty">
+						<h3>{t('checkout.loadError')}</h3>
+						<Link className="btn btn-outline btn-sm" to={paths.courses}>
+							{t('courses.back')}
+						</Link>
+					</div>
+				</div>
 			</section>
 		);
 	}
@@ -66,68 +68,92 @@ export default function CheckoutPage() {
 	};
 
 	return (
-		<section className="mx-auto w-full max-w-md self-start py-8">
-			<Card>
-				<CardHeader>
-					<CardTitle role="heading" aria-level={1} className="text-xl font-bold">
-						{t('checkout.title')}
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="space-y-5">
-					<dl className="space-y-2 text-sm">
-						<div className="flex justify-between gap-4">
-							<dt className="text-muted-foreground">{t('checkout.course')}</dt>
-							<dd className="font-medium text-foreground">{l(data.course, 'title')}</dd>
-						</div>
-						<div className="flex justify-between gap-4">
-							<dt className="text-muted-foreground">{t('checkout.amount')}</dt>
-							<dd className="font-semibold text-foreground">{price}</dd>
-						</div>
-					</dl>
-
-					{payment.status === 'paid' ? (
-						<div role="status" className="space-y-3 text-center motion-safe:animate-fade-up">
-							<Alert className="border-success/30 bg-success-soft text-success-ink">
-								<CheckCircle2 />
-								<AlertTitle>{t('checkout.success')}</AlertTitle>
-							</Alert>
-							<p className="text-sm text-muted-foreground">{t('checkout.successBody')}</p>
-							<Button asChild>
-								<Link to={coursePath}>{t('checkout.toCourse')}</Link>
-							</Button>
-						</div>
-					) : payment.status === 'pending' ? (
-						<>
-							<Alert className="border-warning/30 bg-warning-soft text-warning-ink">
-								<AlertDescription className="text-warning-ink">
-									{t('checkout.testNotice')}
-								</AlertDescription>
-							</Alert>
-							<div className="flex flex-col gap-2">
-								<Button
-									type="button"
-									onClick={() => void pay()}
-									disabled={busy}
-									className="bg-brand-secondary text-brand-secondary-foreground hover:bg-brand-secondary/90">
-									{busy ? t('checkout.paying') : t('checkout.pay', { price })}
-								</Button>
-								<Button asChild variant="ghost">
-									<Link to={coursePath}>{t('checkout.cancel')}</Link>
-								</Button>
+		<>
+			<PageHead
+				title={t('checkout.title')}
+				crumbs={[
+					{ label: t('courses.title'), to: paths.courses },
+					{ label: l(data.course, 'title'), to: coursePath },
+					{ label: t('checkout.title') },
+				]}
+			/>
+			<section className="section tight">
+				<div className="container">
+					{payment.status === 'paid' && (
+						<div
+							role="status"
+							className="panel mb-6 motion-safe:animate-fade-up"
+							style={{ borderColor: '#bfe0cb', background: '#f0f8f3' }}>
+							<h2 style={{ marginTop: 0, color: '#2f7a4f' }}>✓ {t('checkout.success')}</h2>
+							<p className="mb-0">{t('checkout.successBody')}</p>
+							<div className="mt-3.5 flex flex-wrap gap-2.5">
+								<Link className="btn btn-primary" to={paths.learn(payment.courseId)}>
+									{t('courses.startLearning')}
+								</Link>
+								<Link className="btn btn-ghost" to={coursePath}>
+									{t('checkout.toCourse')}
+								</Link>
 							</div>
-						</>
-					) : (
-						<div className="space-y-3 text-center">
-							<p role="alert" className="text-sm text-destructive">
-								{t('checkout.failed')}
-							</p>
-							<Link to={coursePath} className="text-sm font-medium text-primary hover:underline">
-								{t('checkout.toCourse')}
-							</Link>
 						</div>
 					)}
-				</CardContent>
-			</Card>
-		</section>
+					<div className="cart-layout">
+						<div className="panel">
+							<h2>{t('checkout.course')}</h2>
+							<div className="cart-item">
+								<div className={`ci-thumb pattern cc-img ${coverClass(payment.courseId)}`} style={{ position: 'relative' }}>
+									{data.course.thumbnailUrl && <img src={data.course.thumbnailUrl} alt="" />}
+								</div>
+								<div className="ci-t">
+									<b>{l(data.course, 'title')}</b>
+									<span>{t('courses.lessonCount', { count: data.course.sections.flatMap((s) => s.lessons).length })}</span>
+								</div>
+								<span className="ci-price">{price}</span>
+							</div>
+						</div>
+
+						<div className="panel">
+							<h2>{t('checkout.amount')}</h2>
+							<div className="summary-row">
+								<span>{l(data.course, 'title')}</span>
+								<span>{price}</span>
+							</div>
+							<div className="summary-row total">
+								<span>{t('checkout.amount')}</span>
+								<span>{price}</span>
+							</div>
+
+							{payment.status === 'pending' ? (
+								<div className="mt-4">
+									<p
+										className="small rounded-[11px] border px-3.5 py-3"
+										style={{ background: '#fdf9ef', borderColor: '#e6dcc2', color: '#7d6a38' }}>
+										{t('checkout.testNotice')}
+									</p>
+									<button
+										type="button"
+										className="btn btn-gold btn-lg btn-block"
+										onClick={() => void pay()}
+										disabled={busy}>
+										{busy ? t('checkout.paying') : t('checkout.pay', { price })}
+									</button>
+									<Link className="btn btn-ghost btn-block mt-2" to={coursePath}>
+										{t('checkout.cancel')}
+									</Link>
+								</div>
+							) : payment.status !== 'paid' ? (
+								<div className="mt-4">
+									<p role="alert" className="err show">
+										{t('checkout.failed')}
+									</p>
+									<Link className="btn btn-outline btn-block mt-2" to={coursePath}>
+										{t('checkout.toCourse')}
+									</Link>
+								</div>
+							) : null}
+						</div>
+					</div>
+				</div>
+			</section>
+		</>
 	);
 }

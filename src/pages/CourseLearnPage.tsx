@@ -6,20 +6,17 @@ import { getCourse } from '../api/courses';
 import type { Lesson } from '../types/courses';
 import { Permission } from '../auth/permissions';
 import { useAuth } from '../auth/useAuth';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import EnrollButton from '../components/courses/EnrollButton';
 import ExamList from '../components/courses/ExamList';
 import { formatPrice } from '../utils/format';
 import LessonGate from '../components/courses/LessonGate';
 import LessonPlayer from '../components/courses/LessonPlayer';
 import LessonRow from '../components/courses/LessonRow';
-import ProgressBar from '../components/courses/ProgressBar';
 import UnlockButton from '../components/courses/UnlockButton';
-import { Stagger, StaggerItem } from '../components/motion/motion';
 import { CourseDetailSkeleton } from '../components/feedback/skeletons';
+import { Breadcrumb } from '../components/site/PageHead';
 import { useApiQuery } from '../hooks/useApiQuery';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { paths } from '@/routes/paths';
 import { useLocalize } from '../hooks/useLocalize';
 
@@ -37,18 +34,21 @@ export default function CourseLearnPage() {
 		loading,
 		reload,
 	} = useApiQuery((signal) => getCourse(courseId, signal), `course:${courseId}`);
+	usePageTitle(course ? l(course, 'title') : t('courses.lessons'));
 
 	if (loading) return <CourseDetailSkeleton />;
 	if (error != null || !course) {
 		const notFound = error instanceof ApiError && error.status === 404;
 		return (
-			<section className="text-center">
-				<p className="mb-4 text-foreground">
-					{t(notFound ? 'courses.notFound' : 'courses.loadError')}
-				</p>
-				<Button asChild variant="link">
-					<Link to={paths.courses}>{t('courses.back')}</Link>
-				</Button>
+			<section className="section">
+				<div className="container">
+					<div className="empty">
+						<h3>{t(notFound ? 'courses.notFound' : 'courses.loadError')}</h3>
+						<Link className="btn btn-outline btn-sm" to={paths.courses}>
+							{t('courses.back')}
+						</Link>
+					</div>
+				</div>
 			</section>
 		);
 	}
@@ -69,6 +69,7 @@ export default function CourseLearnPage() {
 	const tagOf = (l: Lesson) => (isFree ? null : l.isPreview ? 'free' : 'paid');
 
 	const completedCount = lessons.filter((l) => l.completed).length;
+	const percent = lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0;
 	const defaultLesson =
 		lessons.find((l) => stateOf(l) === 'open' && !l.completed) ??
 		lessons.find((l) => stateOf(l) === 'payment') ??
@@ -77,138 +78,131 @@ export default function CourseLearnPage() {
 	const active =
 		lessons.find((l) => l.id === selectedId && stateOf(l) !== 'locked') ?? defaultLesson;
 	const activeState = active ? stateOf(active) : null;
+	const activeIndex = active ? lessons.indexOf(active) : -1;
+	const activeSectionIndex = active ? course.sections.findIndex((s) => s.lessons.includes(active)) : -1;
+	// The neighbouring lesson, when it can be selected.
+	const neighbour = (step: -1 | 1) => {
+		const lesson = lessons[activeIndex + step];
+		return lesson && stateOf(lesson) !== 'locked' ? () => setSelectedId(lesson.id) : null;
+	};
 
 	return (
-		<div className="w-full max-w-7xl self-start px-1 py-6">
-			<nav aria-label={t('courses.breadcrumb')} className="text-sm text-muted-foreground">
-				<Link to={paths.home} className="hover:text-primary hover:underline">
-					{t('nav.home')}
-				</Link>
-				<span aria-hidden> / </span>
-				<Link to={paths.courses} className="hover:text-primary hover:underline">
-					{t('courses.title')}
-				</Link>
-				<span aria-hidden> / </span>
-				<Link to={paths.course(course.id)} className="hover:text-primary hover:underline">
-					{l(course, 'title')}
-				</Link>
-				<span aria-hidden> / </span>
-				<span className="text-foreground">{t('courses.lessons')}</span>
-			</nav>
-			<div className="mt-4 flex flex-wrap items-center gap-2">
-				<Badge variant="secondary" className="bg-card text-primary">
-					{isFree ? t('courses.free') : t('courses.paidTag')}
-				</Badge>
-				{lessons.length > 0 && (
-					<Badge variant="secondary" className="bg-card text-muted-foreground">
-						{t('courses.lessonCount', { count: lessons.length })}
-					</Badge>
+		<section className="section tight">
+			<div className="container">
+				<Breadcrumb
+					crumbs={[
+						{ label: t('nav.profile'), to: paths.profile },
+						{ label: l(course, 'title'), to: paths.course(course.id) },
+						{ label: active ? l(active, 'title') : t('courses.lessons') },
+					]}
+				/>
+
+				{isLearner && course.paymentRequired && (
+					<div
+						role="status"
+						className="panel mt-4 flex flex-wrap items-center justify-between gap-3 motion-safe:animate-fade-in"
+						style={{ background: '#fdf9ef', borderColor: '#e6dcc2' }}>
+						<p className="small mb-0">{t('courses.unlockBanner', { price })}</p>
+						<UnlockButton courseId={course.id} price={price} className="btn btn-gold btn-sm" />
+					</div>
 				)}
-			</div>
-			<h1 className="mt-3 text-3xl font-extrabold text-primary-dark md:text-4xl">{l(course, 'title')}</h1>
-			{l(course, 'description') && (
-				<p className="mt-3 max-w-3xl text-lg leading-8 text-muted-foreground">
-					{l(course, 'description')}
-				</p>
-			)}
 
-			{isLearner && lessons.length > 0 && (
-				<div className="mt-4 max-w-md">
-					<ProgressBar
-						value={completedCount / lessons.length}
-						label={t('courses.progress', { done: completedCount, total: lessons.length })}
-					/>
-				</div>
-			)}
-			{isLearner && course.paymentRequired && (
-				<Card
-					role="status"
-					className="mt-4 gap-0 bg-brand-secondary/10 py-3 ring-brand-secondary/30 motion-safe:animate-fade-in">
-					<CardContent className="flex flex-wrap items-center justify-between gap-3">
-						<p className="text-sm text-foreground">{t('courses.unlockBanner', { price })}</p>
-						<UnlockButton courseId={course.id} price={price} />
-					</CardContent>
-				</Card>
-			)}
-
-			<div className="mt-8 grid gap-6 lg:grid-cols-[1fr_24rem]">
-				<div>
-					{active && activeState === 'enroll' ? (
-						<LessonGate
-							lessonTitle={l(active, 'title')}
-							title={t('courses.enrollTitle')}
-							body={t(isFree ? 'courses.enrollBodyFree' : 'courses.enrollBodyPaid', { price })}>
-							{canEnroll ? (
-								<EnrollButton courseId={course.id} free={isFree} onEnrolled={reload} />
-							) : (
-								<p className="text-sm text-muted-foreground">{t('courses.cannotEnroll')}</p>
-							)}
-						</LessonGate>
-					) : active && activeState === 'payment' ? (
-						<LessonGate
-							lessonTitle={l(active, 'title')}
-							title={t('courses.payTitle')}
-							body={t('courses.payBody', { price })}>
-							<UnlockButton courseId={course.id} price={price} />
-						</LessonGate>
-					) : active ? (
-						<LessonPlayer
-							key={active.id}
-							lesson={active}
-							trackProgress={isLearner}
-							onProgress={(result) => {
-								// Completing a lesson unlocks the next one: refetch to get its
-								// content, then move on to it.
-								if (result.newlyCompleted) {
-									reload();
-									if (result.unlockedLessonId) setSelectedId(result.unlockedLessonId);
-								}
-							}}
-						/>
-					) : (
-						<Card className="border border-dashed bg-transparent shadow-none ring-0">
-							<CardContent className="text-center text-muted-foreground">
-								{t('courses.nothingToPlay')}
-							</CardContent>
-						</Card>
-					)}
-				</div>
-
-				<aside aria-label={t('courses.curriculum')}>
-					<Stagger className="space-y-4">
-						{course.sections.length === 0 && (
-							<p className="text-sm text-muted-foreground">{t('courses.noSections')}</p>
+				<div className="lesson-layout mt-4">
+					<div className="min-w-0">
+						{active && activeState === 'enroll' ? (
+							<LessonGate
+								lessonTitle={l(active, 'title')}
+								title={t('courses.enrollTitle')}
+								body={t(isFree ? 'courses.enrollBodyFree' : 'courses.enrollBodyPaid', { price })}>
+								{canEnroll ? (
+									<EnrollButton courseId={course.id} free={isFree} onEnrolled={reload} className="btn btn-gold" />
+								) : (
+									<p className="small" style={{ color: '#cfe0d4' }}>
+										{t('courses.cannotEnroll')}
+									</p>
+								)}
+							</LessonGate>
+						) : active && activeState === 'payment' ? (
+							<LessonGate
+								lessonTitle={l(active, 'title')}
+								title={t('courses.payTitle')}
+								body={t('courses.payBody', { price })}>
+								<UnlockButton courseId={course.id} price={price} />
+							</LessonGate>
+						) : active ? (
+							<LessonPlayer
+								key={active.id}
+								lesson={active}
+								trackProgress={isLearner}
+								number={activeIndex + 1}
+								total={lessons.length}
+								sectionNumber={activeSectionIndex + 1}
+								sectionTitle={l(course.sections[activeSectionIndex], 'title')}
+								onPrev={neighbour(-1)}
+								onNext={neighbour(1)}
+								onProgress={(result) => {
+									// Completing a lesson unlocks the next one: refetch to get its
+									// content, then move on to it.
+									if (result.newlyCompleted) {
+										reload();
+										if (result.unlockedLessonId) setSelectedId(result.unlockedLessonId);
+									}
+								}}
+							/>
+						) : (
+							<div className="empty">
+								<p className="muted mb-0">{t('courses.nothingToPlay')}</p>
+							</div>
 						)}
-						{course.sections.map((section, index) => (
-							<StaggerItem key={section.id}>
-								<Card className="gap-0 py-0">
-									<h2 className="border-b bg-sand px-4 py-3 text-sm font-bold text-primary-dark">
-										{index + 1}. {l(section, 'title')}
-									</h2>
-									<ul className="divide-y">
-										{section.lessons.map((lesson) => (
-											<LessonRow
-												key={lesson.id}
-												lesson={lesson}
-												state={stateOf(lesson)}
-												tag={tagOf(lesson)}
-												active={lesson.id === active?.id}
-												onSelect={() => setSelectedId(lesson.id)}
-											/>
-										))}
-									</ul>
-								</Card>
-							</StaggerItem>
-						))}
 
 						{course.exams.length > 0 && (
-							<StaggerItem>
+							<div className="mt-6">
 								<ExamList exams={course.exams} />
-							</StaggerItem>
+							</div>
 						)}
-					</Stagger>
-				</aside>
+					</div>
+
+					<aside className="lesson-side" aria-label={t('courses.curriculum')}>
+						<h3>{t('courses.contentCount', { count: lessons.length })}</h3>
+						{course.sections.length === 0 && <p className="small muted p-4">{t('courses.noSections')}</p>}
+						{course.sections.map((section, index) => (
+							<div key={section.id}>
+								<div className="small border-b px-3.5 py-2 font-bold" style={{ color: 'var(--brand-primary-dark)', borderColor: '#eef3ef' }}>
+									{index + 1}. {l(section, 'title')}
+								</div>
+								<ul className="m-0 list-none p-0">
+									{section.lessons.map((lesson) => (
+										<LessonRow
+											key={lesson.id}
+											lesson={lesson}
+											number={lessons.indexOf(lesson) + 1}
+											state={stateOf(lesson)}
+											tag={tagOf(lesson)}
+											active={lesson.id === active?.id}
+											onSelect={() => setSelectedId(lesson.id)}
+										/>
+									))}
+								</ul>
+							</div>
+						))}
+						<div style={{ padding: 14 }}>
+							{isLearner && lessons.length > 0 && (
+								<>
+									<div className="progress-bar">
+										<i style={{ width: `${percent}%` }} />
+									</div>
+									<p className="small muted mt-1 mb-0">
+										{t('courses.doneOf', { done: completedCount, total: lessons.length, percent })}
+									</p>
+								</>
+							)}
+							<Link className="btn btn-ghost btn-block btn-sm mt-2" to={paths.course(course.id)}>
+								{t('courses.allDetails')}
+							</Link>
+						</div>
+					</aside>
+				</div>
 			</div>
-		</div>
+		</section>
 	);
 }

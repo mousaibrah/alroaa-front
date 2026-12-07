@@ -1,16 +1,12 @@
-import { ArrowLeft, ArrowRight, Award, LayoutDashboard, LibraryBig, Settings2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
 import { listMyCertificates } from '../api/certificates';
 import { listMyEnrollments } from '../api/enrollments';
 import { Permission } from '../auth/permissions';
 import { useAuth } from '../auth/useAuth';
 import { ErrorBanner } from '../components/common/ErrorBanner';
+import { coverClass } from '../components/courses/cover';
 import PasswordForm from '../components/profile/PasswordForm';
 import ProfileDetailsForm from '../components/profile/ProfileDetailsForm';
 import { Skeleton } from '../components/feedback/Skeleton';
@@ -20,17 +16,17 @@ import { useLocalize } from '../hooks/useLocalize';
 import { firstName, fullName } from '../utils/localized';
 import { formatPhone } from '../utils/phone';
 
-const PHOTOS = ['records', 'audit', 'mgmt', 'park', 'tests', 'rehab'] as const;
+// How many programs the "continue learning" panel lists.
+const CONTINUE_COUNT = 3;
 
 // Learner dashboard: who you are, how many programs are running or done,
-// where to continue, and the list of your programs.
+// where to continue, your programs and certificates, and the account settings.
 export default function ProfilePage() {
 	const { t, i18n } = useTranslation();
 	const { l } = useLocalize();
 	usePageTitle(t('profile.title'));
 	const { user, role, permissions, hasPermission } = useAuth();
 	const canEnroll = hasPermission(Permission.ENROLLMENTS_CREATE);
-	const Arrow = i18n.dir() === 'rtl' ? ArrowLeft : ArrowRight;
 
 	// Shared with the programs page, so opening the dashboard costs no extra request.
 	const enrollments = useApiQuery((signal) => listMyEnrollments(signal), 'enrollments:me', {
@@ -48,7 +44,7 @@ export default function ProfilePage() {
 	const list = enrollments.data ?? [];
 	const active = list.filter((e) => e.status === 'active');
 	const completed = list.filter((e) => e.status === 'completed');
-	const next = active[0];
+	const roleLabel = role ? t(`roles.${role}` as never, { defaultValue: role }) : t('profile.learner');
 
 	// dob is a plain YYYY-MM-DD date: format it at UTC so it never shifts a day.
 	const formatDate = (value: string, utc = false) =>
@@ -56,7 +52,7 @@ export default function ProfilePage() {
 			dateStyle: 'long',
 			timeZone: utc ? 'UTC' : undefined,
 		}).format(new Date(value));
-	const notSet = <span className="text-muted-foreground">{t('profile.notSet')}</span>;
+	const notSet = <span className="muted">{t('profile.notSet')}</span>;
 
 	const formatPermission = (str: string) =>
 		str
@@ -65,291 +61,254 @@ export default function ProfilePage() {
 			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 			.join(' ');
 
-	const sideLink = (to: string, label: string, icon: React.ReactNode, current = false) => (
-		<Link
-			to={to}
-			aria-current={current ? 'page' : undefined}
-			className={cn(
-				'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition',
-				current
-					? 'border-s-4 border-brand-secondary bg-sand font-bold text-primary-dark'
-					: 'text-muted-foreground hover:bg-sand hover:text-primary'
-			)}>
-			{icon}
-			{label}
-		</Link>
-	);
+	const account: { label: string; value: React.ReactNode; ltr?: boolean }[] = [
+		{ label: t('profile.name'), value: name },
+		{ label: t('auth.email'), value: user?.email, ltr: true },
+		{
+			label: t('profile.phone'),
+			value: user?.phoneNumber ? <bdi dir="ltr">{formatPhone(user.countryCode, user.phoneNumber)}</bdi> : notSet,
+		},
+		{
+			label: t('profile.gender'),
+			value: user?.gender === 0 ? t('gender.male') : user?.gender === 1 ? t('gender.female') : notSet,
+		},
+		{ label: t('profile.dob'), value: user?.dob ? formatDate(user.dob, true) : notSet },
+		{ label: t('profile.role'), value: role ? roleLabel : notSet },
+		{ label: t('profile.memberSince'), value: user?.createdAt ? formatDate(user.createdAt) : notSet },
+	];
 
 	return (
-		<div className="grid w-full max-w-7xl gap-6 self-start px-1 py-6 lg:grid-cols-[16rem_1fr]">
-			{/* Side panel */}
-			<aside className="h-fit rounded-2xl border bg-card p-5">
-				<div className="flex flex-col items-center gap-2 border-b pb-5 text-center">
-					{user?.image ? (
-						<img
-							src={user.image}
-							alt={t('profile.image')}
-							className="size-20 rounded-full border-2 border-sand object-cover"
-						/>
-					) : (
-						<span
-							aria-hidden
-							className="grid size-20 place-items-center rounded-full bg-sand text-2xl font-bold text-primary">
-							{initial}
-						</span>
-					)}
-					<p className="text-lg font-bold text-primary-dark">{name}</p>
-					<p dir="ltr" className="max-w-full truncate text-sm text-muted-foreground">
-						{user?.email}
-					</p>
-					<Badge variant="secondary" className="bg-sand text-primary">
-						{role && t(`roles.${role}` as never, { defaultValue: role })}
-					</Badge>
+		<>
+			<section className="page-head" style={{ paddingBottom: 22 }}>
+				<div className="container flex flex-wrap items-end justify-between gap-4">
+					<div>
+						<h1>{t('profile.greeting', { name: user ? firstName(user) : '' })}</h1>
+						<p dir="ltr" className="small mb-0 text-start">
+							{user?.email}
+						</p>
+					</div>
+					<div className="flex flex-wrap gap-2">
+						<Link className="btn btn-outline btn-sm" to={paths.courses}>
+							{t('profile.addProgram')}
+						</Link>
+						{canEnroll && (
+							<a className="btn btn-primary btn-sm" href="#certificates">
+								{t('profile.nav.certificates')}
+							</a>
+						)}
+					</div>
 				</div>
-				<nav className="mt-4 space-y-1" aria-label={t('profile.menu')}>
-					{sideLink(
-						paths.profile,
-						t('profile.dashboard'),
-						<LayoutDashboard className="size-4" />,
-						true
-					)}
-					{sideLink(paths.courses, t('profile.myCourses'), <LibraryBig className="size-4" />)}
-					{role === 'admin' &&
-						sideLink(paths.admin, t('nav.admin'), <Settings2 className="size-4" />)}
-				</nav>
-			</aside>
+			</section>
 
-			<div className="min-w-0 space-y-6">
-				<header>
-					<p className="mb-2 text-sm font-medium text-gold-ink">{t('profile.eyebrow')}</p>
-					<h1 className="text-3xl font-extrabold text-primary-dark md:text-4xl">
-						{t('profile.welcome', { name: user ? firstName(user) : undefined })}
-					</h1>
-				</header>
+			<section className="section tight">
+				<div className="container">
+					<div className="dash-layout">
+						<aside className="side-nav" aria-label={t('profile.menu')}>
+							<div className="user-mini">
+								{user?.image ? (
+									<img src={user.image} alt={t('profile.image')} className="avatar object-cover" />
+								) : (
+									<span className="avatar" aria-hidden>
+										{initial}
+									</span>
+								)}
+								<span className="min-w-0">
+									<b className="truncate">{name}</b>
+									<span>{roleLabel}</span>
+								</span>
+							</div>
+							<a href="#overview" className="on" aria-current="page">
+								{t('profile.nav.overview')}
+							</a>
+							{canEnroll && <a href="#programs">{t('profile.nav.programs')}</a>}
+							{canEnroll && <a href="#certificates">{t('profile.nav.certificates')}</a>}
+							<a href="#account">{t('profile.nav.account')}</a>
+							{role === 'admin' && <Link to={paths.admin}>{t('nav.admin')}</Link>}
+							<Link to={paths.verify}>{t('profile.nav.verify')}</Link>
+							<Link to={paths.home}>{t('profile.nav.home')}</Link>
+						</aside>
 
-				{canEnroll && (
-					<>
-						<div className="grid gap-4 sm:grid-cols-2">
-							<Card className="gap-1">
-								<CardContent>
-									<p className="text-sm text-muted-foreground">{t('profile.stats.active')}</p>
-									<p className="my-1 text-4xl font-extrabold text-primary-dark">{active.length}</p>
-									<p className="text-xs text-muted-foreground">{t('profile.stats.activeHint')}</p>
-								</CardContent>
-							</Card>
-							<Card className="gap-1">
-								<CardContent>
-									<p className="text-sm text-muted-foreground">{t('profile.stats.completed')}</p>
-									<p className="my-1 text-4xl font-extrabold text-primary-dark">
-										{completed.length}
-									</p>
-									<p className="text-xs text-muted-foreground">
-										{t('profile.stats.completedHint')}
-									</p>
-								</CardContent>
-							</Card>
-						</div>
-
-						<div className="grid gap-6 xl:grid-cols-2">
-							{/* Continue */}
-							<Card>
-								<CardContent className="space-y-4">
-									<h2 className="text-xl font-bold text-primary-dark">
-										{t('profile.continueTitle')}
-									</h2>
-									{next ? (
-										<>
-											<img
-												src={`/assets/img/${PHOTOS[next.courseId % PHOTOS.length]}.webp`}
-												alt=""
-												className="aspect-video w-full rounded-xl border-b-4 border-brand-secondary object-cover"
-											/>
-											<p className="text-lg font-bold text-primary-dark">{l(next, 'courseTitle')}</p>
-											<Button asChild>
-												<Link to={paths.learn(next.courseId)}>{t('profile.continue')}</Link>
-											</Button>
-										</>
-									) : (
-										<div className="space-y-3">
-											<p className="text-sm text-muted-foreground">{t('profile.noCourses')}</p>
-											<Button asChild>
-												<Link to={paths.courses}>{t('profile.browse')}</Link>
-											</Button>
+						<div id="overview" className="min-w-0 scroll-mt-28">
+							{canEnroll && (
+								<>
+									<div className="stat-cards">
+										<div className="stat-card">
+											<b>{active.length}</b>
+											<span>{t('profile.stats.active')}</span>
+											<span className="delta block">{t('profile.stats.activeHint')}</span>
 										</div>
-									)}
-								</CardContent>
-							</Card>
-
-							{/* My programs */}
-							<Card>
-								<CardContent className="space-y-4">
-									<h2 className="text-xl font-bold text-primary-dark">{t('profile.myCourses')}</h2>
-									{enrollments.data && list.length === 0 && (
-										<p className="text-sm text-muted-foreground">{t('profile.noCourses')}</p>
-									)}
-									{list.length > 0 && (
-										<ul className="divide-y">
-											{list.map((e) => (
-												<li
-													key={e.id}
-													className="flex flex-wrap items-center justify-between gap-3 py-3">
-													<Link
-														to={paths.course(e.courseId)}
-														className="flex items-center gap-1 font-medium text-foreground hover:text-primary hover:underline">
-														{l(e, 'courseTitle')}
-														<Arrow className="size-3.5 text-muted-foreground" aria-hidden />
-													</Link>
-													<span className="flex items-center gap-2">
-														{e.paymentRequired && (
-															<Badge
-																variant="secondary"
-																className="bg-warning-soft text-warning-ink">
-																{t('profile.paymentRequired')}
-															</Badge>
-														)}
-														<Badge
-															variant="secondary"
-															className={
-																e.status === 'completed'
-																	? 'bg-success-soft text-success-ink'
-																	: 'bg-info-soft text-info-ink'
-															}>
-															{e.status === 'completed'
-																? t('profile.completed')
-																: t('profile.active')}
-														</Badge>
-													</span>
-												</li>
-											))}
-										</ul>
-									)}
-								</CardContent>
-							</Card>
-						</div>
-
-						<Card>
-							<CardContent className="space-y-4">
-								<h2 className="text-xl font-bold text-primary-dark">{t('certificate.mine')}</h2>
-								{certificates.loading && !certificates.data && (
-									<div role="status" aria-label={t('certificate.checking')} className="space-y-3">
-										<Skeleton className="h-12 w-full" />
-										<Skeleton className="h-12 w-full" />
+										<div className="stat-card">
+											<b>{completed.length}</b>
+											<span>{t('profile.stats.completed')}</span>
+											<span className="delta block">{t('profile.stats.completedHint')}</span>
+										</div>
+										<div className="stat-card">
+											<b>{certificates.data?.length ?? 0}</b>
+											<span>{t('profile.stats.certificates')}</span>
+											<span className="delta block">{t('profile.stats.certificatesHint')}</span>
+										</div>
+										<div className="stat-card">
+											<b>{list.length}</b>
+											<span>{t('profile.stats.all')}</span>
+											<span className="delta block">{t('profile.stats.allHint')}</span>
+										</div>
 									</div>
-								)}
-								{certificates.error != null && !certificates.data && (
-									<ErrorBanner message={t('certificate.listError')} />
-								)}
-								{certificates.data && certificates.data.length === 0 && (
-									<p className="text-sm text-muted-foreground">{t('certificate.none')}</p>
-								)}
-								{certificates.data && certificates.data.length > 0 && (
-									<ul className="divide-y">
-										{certificates.data.map((c) => (
-											<li
-												key={c.code}
-												className="flex flex-wrap items-center justify-between gap-3 py-3">
-												<div className="flex min-w-0 items-start gap-3">
-													<Award className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
-													<div className="min-w-0">
-														<p className="font-medium text-foreground">{l(c, 'courseTitle')}</p>
-														<p className="text-xs text-muted-foreground">
-															{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
-																new Date(c.issuedAt)
-															)}
-															{' · '}
-															<bdi dir="ltr">{c.code}</bdi>
-														</p>
+
+									<div className="panel">
+										<div className="mb-1.5 flex items-center justify-between">
+											<h2 style={{ margin: 0 }}>{t('profile.continueTitle')}</h2>
+											<a className="small" href="#programs">
+												{t('profile.nav.programs')}
+											</a>
+										</div>
+										{enrollments.loading && !enrollments.data && <Skeleton className="mt-4 h-24 w-full" />}
+										{enrollments.data && active.length === 0 && (
+											<div className="mt-4">
+												<p className="small muted">{t('profile.noCourses')}</p>
+												<Link className="btn btn-primary btn-sm" to={paths.courses}>
+													{t('profile.browse')}
+												</Link>
+											</div>
+										)}
+										{active.length > 0 && (
+											<div className="mt-4">
+												{active.slice(0, CONTINUE_COUNT).map((e) => (
+													<div key={e.id} className="continue-card">
+														<div className={`cc-thumb pattern cc-img ${coverClass(e.courseId)}`} style={{ position: 'relative' }} />
+														<div style={{ flex: 1, minWidth: 0 }}>
+															<b style={{ display: 'block', fontSize: '0.94rem', color: '#1a4330' }}>
+																{l(e, 'courseTitle')}
+															</b>
+															<span className="small muted">
+																{e.paymentRequired ? t('profile.paymentRequired') : t('profile.active')}
+															</span>
+														</div>
+														<Link className="btn btn-primary btn-sm" to={paths.learn(e.courseId)}>
+															{t('profile.continue')}
+														</Link>
 													</div>
-												</div>
-												<Button asChild variant="outline" size="sm">
-													<Link to={paths.verifyCode(c.code)}>{t('certificate.view')}</Link>
-												</Button>
-											</li>
-										))}
-									</ul>
-								)}
-							</CardContent>
-						</Card>
-					</>
-				)}
+												))}
+											</div>
+										)}
+									</div>
 
-				{/* Account */}
-				<Card>
-					<CardContent className="space-y-4">
-						<h2 className="text-xl font-bold text-primary-dark">{t('profile.account')}</h2>
-						<dl className="grid gap-4 text-sm sm:grid-cols-2">
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('profile.name')}</dt>
-								<dd className="text-foreground">{name}</dd>
-							</div>
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('auth.email')}</dt>
-								<dd dir="ltr" className="text-start text-foreground">
-									{user?.email}
-								</dd>
-							</div>
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('profile.phone')}</dt>
-								<dd className="text-foreground">
-									{user?.phoneNumber ? (
-										<bdi dir="ltr">{formatPhone(user.countryCode, user.phoneNumber)}</bdi>
-									) : (
-										notSet
-									)}
-								</dd>
-							</div>
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('profile.gender')}</dt>
-								<dd className="text-foreground">
-									{user?.gender === 0
-										? t('gender.male')
-										: user?.gender === 1
-											? t('gender.female')
-											: notSet}
-								</dd>
-							</div>
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('profile.dob')}</dt>
-								<dd className="text-foreground">{user?.dob ? formatDate(user.dob, true) : notSet}</dd>
-							</div>
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('profile.role')}</dt>
-								<dd className="text-foreground">
-									{role ? t(`roles.${role}` as never, { defaultValue: role }) : notSet}
-								</dd>
-							</div>
-							<div>
-								<dt className="font-medium text-muted-foreground">{t('profile.memberSince')}</dt>
-								<dd className="text-foreground">
-									{user?.createdAt ? formatDate(user.createdAt) : notSet}
-								</dd>
-							</div>
-							<div className="sm:col-span-2">
-								<dt className="font-medium text-muted-foreground">{t('profile.permissions')}</dt>
-								<dd className="mt-1 flex flex-wrap gap-2">
-									{permissions.map((p) => (
-										<Badge key={p} variant="outline" dir="ltr" className="font-mono">
-											{formatPermission(p)}
-										</Badge>
+									<div id="programs" className="panel mt-6 scroll-mt-28">
+										<h2>{t('profile.myCourses')}</h2>
+										{enrollments.error != null && !enrollments.data && <ErrorBanner message={t('courses.loadError')} />}
+										{enrollments.data && list.length === 0 && <p className="small muted mb-0">{t('profile.noCourses')}</p>}
+										{list.length > 0 && (
+											<div className="table-wrap">
+												<table className="data-table">
+													<thead>
+														<tr>
+															<th>{t('profile.table.program')}</th>
+															<th>{t('profile.table.status')}</th>
+															<th>
+																<span className="sr-only">{t('profile.open')}</span>
+															</th>
+														</tr>
+													</thead>
+													<tbody>
+														{list.map((e) => (
+															<tr key={e.id}>
+																<td>
+																	<Link to={paths.course(e.courseId)}>{l(e, 'courseTitle')}</Link>
+																</td>
+																<td>
+																	<span className={e.status === 'completed' ? 'tag gold' : 'tag green'}>
+																		{e.status === 'completed' ? t('profile.completed') : t('profile.active')}
+																	</span>{' '}
+																	{e.paymentRequired && <span className="tag red">{t('profile.paymentRequired')}</span>}
+																</td>
+																<td>
+																	<Link to={e.paymentRequired ? paths.course(e.courseId) : paths.learn(e.courseId)}>
+																		{e.paymentRequired ? t('profile.pay') : t('profile.open')}
+																	</Link>
+																</td>
+															</tr>
+														))}
+													</tbody>
+												</table>
+											</div>
+										)}
+									</div>
+
+									<div id="certificates" className="panel mt-6 scroll-mt-28">
+										<h2>{t('certificate.mine')}</h2>
+										{certificates.loading && !certificates.data && (
+											<div role="status" aria-label={t('certificate.checking')} className="space-y-3">
+												<Skeleton className="h-12 w-full" />
+												<Skeleton className="h-12 w-full" />
+											</div>
+										)}
+										{certificates.error != null && !certificates.data && (
+											<ErrorBanner message={t('certificate.listError')} />
+										)}
+										{certificates.data && certificates.data.length === 0 && (
+											<p className="small muted mb-0">{t('certificate.none')}</p>
+										)}
+										{certificates.data && certificates.data.length > 0 && (
+											<div>
+												{certificates.data.map((c) => (
+													<div key={c.code} className="summary-row items-center">
+														<span className="min-w-0">
+															<b className="block">{l(c, 'courseTitle')}</b>
+															<span className="small muted">
+																{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+																	new Date(c.issuedAt)
+																)}
+																{' · '}
+																<bdi dir="ltr">{c.code}</bdi>
+															</span>
+														</span>
+														<Link className="btn btn-outline btn-sm" to={paths.verifyCode(c.code)}>
+															{t('certificate.view')}
+														</Link>
+													</div>
+												))}
+											</div>
+										)}
+									</div>
+								</>
+							)}
+
+							<div id="account" className={canEnroll ? 'panel mt-6 scroll-mt-28' : 'panel scroll-mt-28'}>
+								<h2>{t('profile.account')}</h2>
+								<dl className="grid gap-4 sm:grid-cols-2" style={{ margin: 0 }}>
+									{account.map((row) => (
+										<div key={row.label}>
+											<dt className="small muted">{row.label}</dt>
+											<dd className={row.ltr ? 'm-0 text-start' : 'm-0'} dir={row.ltr ? 'ltr' : undefined}>
+												{row.value}
+											</dd>
+										</div>
 									))}
-								</dd>
+									<div className="sm:col-span-2">
+										<dt className="small muted">{t('profile.permissions')}</dt>
+										<dd className="m-0 mt-1 flex flex-wrap gap-2">
+											{permissions.map((p) => (
+												<span key={p} className="tag" dir="ltr">
+													{formatPermission(p)}
+												</span>
+											))}
+										</dd>
+									</div>
+								</dl>
 							</div>
-						</dl>
-					</CardContent>
-				</Card>
 
-				{/* Settings: details and picture, then the password (asks for the
-				    current one). The email can't be changed. */}
-				{user && (
-					<section aria-labelledby="account-settings" className="space-y-6">
-						<h2 id="account-settings" className="text-2xl font-extrabold text-primary-dark">
-							{t('account.settingsTitle')}
-						</h2>
-						<ProfileDetailsForm user={user} />
-						<PasswordForm />
-					</section>
-				)}
-			</div>
-		</div>
+							{/* Settings: details and picture, then the password (asks for the
+							    current one). The email can't be changed. */}
+							{user && (
+								<section aria-labelledby="account-settings" className="mt-6 space-y-6">
+									<h2 id="account-settings">{t('account.settingsTitle')}</h2>
+									<ProfileDetailsForm user={user} />
+									<PasswordForm />
+								</section>
+							)}
+						</div>
+					</div>
+				</div>
+			</section>
+		</>
 	);
 }

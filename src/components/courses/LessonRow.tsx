@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import type { Lesson } from '../../types/courses';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { formatDuration } from '../../utils/format';
-import { CheckIcon, LockIcon, PlayIcon, TextIcon } from './Icons';
 import { useLocalize } from '../../hooks/useLocalize';
 
 interface Props {
 	lesson: Lesson;
+	// Position of the lesson in the whole program, from 1.
+	number: number;
 	// locked: previous lesson not done (can't be selected). enroll/payment: can
 	// be selected, but the player area asks to enroll or pay first.
 	state: 'open' | 'locked' | 'enroll' | 'payment';
@@ -18,59 +16,36 @@ interface Props {
 	onSelect: () => void;
 }
 
-export default function LessonRow({ lesson, state, tag, active, onSelect }: Props) {
+// One lesson in the side list of the player.
+export default function LessonRow({ lesson, number, state, tag, active, onSelect }: Props) {
 	const { t } = useTranslation();
 	const { l } = useLocalize();
 
 	const gated = state !== 'open';
-	const icon = gated ? (
-		<span className="text-muted-foreground">
-			<LockIcon />
-		</span>
-	) : lesson.completed ? (
-		<span className="text-success">
-			<CheckIcon />
-		</span>
-	) : (
-		<span className="text-primary">
-			{lesson.lessonType === 'video' ? <PlayIcon /> : <TextIcon />}
-		</span>
-	);
+	const classes = ['ls-item', 'w-full', 'text-start'];
+	if (lesson.completed && !gated) classes.push('done');
+	if (active) classes.push('on');
 
 	return (
 		<li>
-			<Button
+			<button
 				type="button"
-				variant="ghost"
 				disabled={state === 'locked'}
 				onClick={onSelect}
 				aria-current={active ? 'true' : undefined}
-				className={cn(
-					'h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-start font-normal whitespace-normal',
-					active && 'bg-primary/10 hover:bg-primary/10',
-					state === 'locked'
-						? 'text-muted-foreground'
-						: gated
-							? 'text-muted-foreground'
-							: 'text-foreground'
-				)}>
-				{icon}
-				<span className="flex-1">
+				className={classes.join(' ')}
+				style={state === 'locked' ? { cursor: 'not-allowed', color: 'var(--ink-soft)' } : undefined}>
+				<span className="num" aria-hidden>
+					{gated ? '🔒' : lesson.completed ? '✓' : number}
+				</span>
+				<span style={{ flex: 1 }}>
 					{l(lesson, 'title')}
 					{gated && <span className="sr-only"> ({t('courses.locked')})</span>}
 				</span>
-				{tag === 'free' && (
-					<Badge variant="secondary" className="bg-info-soft text-info-ink">
-						{t('courses.preview')}
-					</Badge>
-				)}
-				{tag === 'paid' && (
-					<Badge variant="secondary" className="bg-warning-soft text-warning-ink">
-						{t('courses.paidTag')}
-					</Badge>
-				)}
-				<span className="text-xs text-muted-foreground">{formatDuration(lesson.durationSec)}</span>
-			</Button>
+				{tag === 'free' && <span className="tag green">{t('courses.preview')}</span>}
+				{tag === 'paid' && gated && <span className="tag gold">{t('courses.paidTag')}</span>}
+				<span className="dur">{formatDuration(lesson.durationSec)}</span>
+			</button>
 		</li>
 	);
 }

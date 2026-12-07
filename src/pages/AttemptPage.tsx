@@ -39,8 +39,12 @@ export default function AttemptPage() {
 	const { attemptId } = useParams();
 	// key: a new attempt (retake) starts from a clean state.
 	return (
-		<section className="mx-auto w-full max-w-3xl self-start py-4">
-			<Attempt key={attemptId} id={Number(attemptId)} />
+		<section className="section tight">
+			<div className="container">
+				<div className="mx-auto w-full max-w-3xl">
+					<Attempt key={attemptId} id={Number(attemptId)} />
+				</div>
+			</div>
 		</section>
 	);
 }

@@ -1,8 +1,5 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { reportProgress } from '../../api/progress';
 import type { Lesson } from '../../types/courses';
 import type { ProgressResult } from '../../types/progress';
@@ -18,6 +15,17 @@ interface Props {
 	// visitors watching a preview).
 	trackProgress: boolean;
 	onProgress: (result: ProgressResult) => void;
+}
+
+interface PlayerProps extends Props {
+	// Where the lesson sits: "Lesson 3 of 12", "Section 1: ...".
+	number: number;
+	total: number;
+	sectionNumber: number;
+	sectionTitle: string;
+	// Neighbouring lessons that can be opened (null: none, or not open yet).
+	onPrev: (() => void) | null;
+	onNext: (() => void) | null;
 }
 
 // How often the position is saved while the learner is watching.
@@ -41,7 +49,11 @@ function LessonVideo({ lesson, trackProgress, onProgress }: Props) {
 	});
 
 	if (!lesson.playable) {
-		return <p className="p-6 text-sm text-muted-foreground">{t('courses.noContent')}</p>;
+		return (
+			<div className="player">
+				<p className="small">{t('courses.noContent')}</p>
+			</div>
+		);
 	}
 	if (playback.loading) {
 		return (
@@ -52,22 +64,24 @@ function LessonVideo({ lesson, trackProgress, onProgress }: Props) {
 	}
 	if (!playback.source) {
 		return (
-			<div className="flex aspect-video flex-col items-center justify-center gap-3 bg-muted p-6 text-center">
-				<p role="alert" className="text-sm text-muted-foreground">
-					{t('player.unavailable')}
-				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={() => void playback.refresh().catch(() => undefined)}>
-					{t('player.retry')}
-				</Button>
+			<div className="player">
+				<div className="flex flex-col items-center gap-3 p-6 text-center">
+					<p role="alert" className="small" style={{ margin: 0 }}>
+						{t('player.unavailable')}
+					</p>
+					<button
+						type="button"
+						className="btn btn-light btn-sm"
+						onClick={() => void playback.refresh().catch(() => undefined)}>
+						{t('player.retry')}
+					</button>
+				</div>
 			</div>
 		);
 	}
 	return (
-		<VideoPlayer
+		<div className="overflow-hidden rounded-[14px] bg-[#0c130f]">
+			<VideoPlayer
 			source={playback.source}
 			// Continue where the learner stopped (a finished lesson starts over).
 			startAt={lesson.completed ? 0 : lesson.progressSec}
@@ -76,15 +90,18 @@ function LessonVideo({ lesson, trackProgress, onProgress }: Props) {
 				positionRef.current = position;
 			}}
 			onSourceExpired={playback.refresh}
-		/>
+			/>
+		</div>
 	);
 }
 
-export default function LessonPlayer(props: Props) {
-	const { lesson, trackProgress, onProgress } = props;
-	const { t } = useTranslation();
+export default function LessonPlayer(props: PlayerProps) {
+	const { lesson, trackProgress, onProgress, number, total, sectionNumber, sectionTitle, onPrev, onNext } =
+		props;
+	const { t, i18n } = useTranslation();
 	const { l } = useLocalize();
 	const [saving, setSaving] = useState(false);
+	const rtl = i18n.dir() === 'rtl';
 
 	const markComplete = async () => {
 		setSaving(true);
@@ -96,30 +113,57 @@ export default function LessonPlayer(props: Props) {
 	};
 
 	return (
-		<Card className="gap-0 py-0 motion-safe:animate-fade-in">
+		<div className="motion-safe:animate-fade-in">
 			{lesson.lessonType === 'video' && <LessonVideo {...props} />}
 
-			<CardContent className="space-y-3 py-4">
-				<div className="flex items-center justify-between gap-2">
-					<h2 className="text-lg font-semibold text-foreground">{l(lesson, 'title')}</h2>
-					{lesson.completed && (
-						<Badge variant="secondary" className="bg-success-soft text-success-ink">
-							{t('courses.completed')}
-						</Badge>
+			<div className={lesson.lessonType === 'video' ? 'panel mt-6' : 'panel'}>
+				<div className="flex flex-wrap items-start justify-between gap-3">
+					<div>
+						<h1 style={{ fontSize: '1.3rem', margin: '0 0 4px' }}>{l(lesson, 'title')}</h1>
+						<p className="small muted mb-0">
+							{t('courses.sectionLesson', { section: sectionNumber, title: sectionTitle })} ·{' '}
+							{t('courses.lessonOf', { n: number, total })}
+						</p>
+					</div>
+					{lesson.completed ? (
+						<span className="tag green">{t('courses.completed')}</span>
+					) : (
+						lesson.lessonType === 'video' && trackProgress && <span className="tag">{t('courses.completeHint')}</span>
 					)}
 				</div>
-				{l(lesson, 'description') && (
-					<p className="text-sm whitespace-pre-line text-foreground">{l(lesson, 'description')}</p>
-				)}
-				{lesson.lessonType === 'text' && trackProgress && !lesson.completed && (
-					<Button type="button" onClick={() => void markComplete()} disabled={saving}>
-						{t('courses.markComplete')}
-					</Button>
-				)}
-				{lesson.lessonType === 'video' && trackProgress && !lesson.completed && (
-					<p className="text-xs text-muted-foreground">{t('courses.completeHint')}</p>
-				)}
-			</CardContent>
-		</Card>
+				<div className="lessons-nav flex-wrap">
+					<button type="button" className="btn btn-ghost btn-sm" disabled={!onPrev} onClick={() => onPrev?.()}>
+						{rtl ? '→' : '←'} {t('courses.prevLesson')}
+					</button>
+					<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+						{lesson.lessonType === 'text' && trackProgress && !lesson.completed && (
+							<button
+								type="button"
+								className="btn btn-outline btn-sm"
+								onClick={() => void markComplete()}
+								disabled={saving}>
+								✓ {t('courses.markComplete')}
+							</button>
+						)}
+						<button type="button" className="btn btn-primary btn-sm" disabled={!onNext} onClick={() => onNext?.()}>
+							{t('courses.nextLesson')} {rtl ? '←' : '→'}
+						</button>
+					</div>
+				</div>
+			</div>
+
+			{l(lesson, 'description') && (
+				<div className="panel mt-6">
+					<div className="tabs" role="tablist">
+						<button type="button" className="tab" role="tab" aria-selected="true">
+							{t('courses.lessonNotes')}
+						</button>
+					</div>
+					<div className="tab-panel" role="tabpanel">
+						<p className="mb-0 whitespace-pre-line">{l(lesson, 'description')}</p>
+					</div>
+				</div>
+			)}
+		</div>
 	);
 }

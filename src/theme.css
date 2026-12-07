@@ -29,7 +29,7 @@
 	--brand-text-muted: #55655c; /* captions, hints, secondary text */
 
 	/* Surfaces */
-	--brand-background: #ffffff; /* the page */
+	--brand-background: #faf5e9; /* the page (warm ivory) */
 	--brand-sand: #edf3e7; /* light green: background of app pages and alternate sections */
 	--brand-ivory: #faf5e9; /* warm ivory: highlighted sections */
 	--brand-surface: #ffffff; /* cards, menus, dialogs, inputs */
@@ -44,9 +44,10 @@
 
 	/* Shape and type */
 	--brand-radius: 0.7rem; /* roundness of buttons, inputs and cards */
-	/* Roboto has no Arabic glyphs, so Latin text is set in Roboto and Arabic
-	   falls through to Tajawal, character by character. */
-	--brand-font: 'Roboto Variable', 'Tajawal', system-ui, sans-serif;
+	/* Latin text is set in Plus Jakarta Sans and Arabic falls through to IBM
+	   Plex Sans Arabic (then Tajawal), character by character. The first two
+	   are loaded from Google Fonts in index.html. */
+	--brand-font: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
 }
 
 .dark {

@@ -6,8 +6,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { authErrorKey } from '../../auth/authError';
 import { useAuth } from '../../auth/useAuth';
 import { loginSchema, type LoginFormValues } from '../../schemas/login.schema';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorBanner } from '../common/ErrorBanner';
 import FormField from './FormField';
 import type { ForgotPasswordState } from './ForgotPasswordForm';
@@ -55,59 +53,56 @@ export default function LoginForm() {
 	};
 
 	return (
-		<Card className="mx-auto w-full max-w-md">
-			<CardHeader>
-				<CardTitle role="heading" aria-level={1} className="text-2xl font-bold">
-					{t('login.title')}
-				</CardTitle>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-					<ErrorBanner message={serverError ? t(serverError as never) : null} />
+		<>
+			<h1>{t('login.title')}</h1>
+			<p className="muted small">
+				{t('login.noAccount')}{' '}
+				<Link to={paths.register} state={location.state}>
+					{t('login.registerLink')}
+				</Link>
+			</p>
+			<form onSubmit={handleSubmit(onSubmit)} noValidate>
+				<ErrorBanner message={serverError ? t(serverError as never) : null} />
 
-					<FormField
-						id="email"
-						type="email"
-						autoComplete="email"
-						label={t('auth.email')}
-						placeholder={t('auth.emailPlaceholder')}
-						error={errors.email?.message}
-						{...register('email')}
-					/>
-					<FormField
-						id="password"
-						type="password"
-						autoComplete="current-password"
-						label={t('auth.password')}
-						error={errors.password?.message}
-						{...register('password')}
-					/>
-					<div className="-mt-2 text-end text-sm">
-						{/* Carries the email typed so far over to the forgot password form. */}
-						<Link
-							to={paths.forgotPassword}
-							onClick={(e) => {
-								e.preventDefault();
-								const state: ForgotPasswordState = { email: getValues('email').trim(), from };
-								navigate(paths.forgotPassword, { state });
-							}}
-							className="font-medium text-primary hover:underline">
-							{t('login.forgotPassword')}
-						</Link>
-					</div>
+				<FormField
+					id="email"
+					type="email"
+					dir="ltr"
+					autoComplete="email"
+					label={t('auth.email')}
+					placeholder={t('auth.emailPlaceholder')}
+					error={errors.email?.message}
+					{...register('email')}
+				/>
+				<FormField
+					id="password"
+					type="password"
+					autoComplete="current-password"
+					label={t('auth.password')}
+					error={errors.password?.message}
+					{...register('password')}
+				/>
+				<div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+					{/* Carries the email typed so far over to the forgot password form. */}
+					<Link
+						to={paths.forgotPassword}
+						onClick={(e) => {
+							e.preventDefault();
+							const state: ForgotPasswordState = { email: getValues('email').trim(), from };
+							navigate(paths.forgotPassword, { state });
+						}}
+						className="small">
+						{t('login.forgotPassword')}
+					</Link>
+				</div>
 
-					<Button type="submit" disabled={isSubmitting} className="w-full">
-						{isSubmitting ? t('login.submitting') : t('login.submit')}
-					</Button>
-
-					<p className="text-center text-sm text-muted-foreground">
-						{t('login.noAccount')}{' '}
-						<Link to={paths.register} state={location.state} className="font-medium text-primary hover:underline">
-							{t('login.registerLink')}
-						</Link>
-					</p>
-				</form>
-			</CardContent>
-		</Card>
+				<button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg btn-block">
+					{isSubmitting ? t('login.submitting') : t('login.submit')}
+				</button>
+			</form>
+			<p className="small muted center mt-6 mb-0">
+				{t('auth.trouble')} <Link to={paths.contact}>{t('auth.support')}</Link>.
+			</p>
+		</>
 	);
 }

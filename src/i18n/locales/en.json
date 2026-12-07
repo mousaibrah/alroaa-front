@@ -3,7 +3,7 @@
 		"appName": "Alroaa Learning",
 		"language": "Language",
 		"toggleMenu": "Toggle menu",
-		"appTagline": "Environment · Skills · Impact",
+		"appTagline": "Professional environmental learning",
 		"whatsapp": "WhatsApp",
 		"english": "English",
 		"arabic": "Arabic"
@@ -11,16 +11,22 @@
 	"nav": {
 		"main": "Main",
 		"home": "Home",
-		"register": "Start Learning",
+		"register": "Create account",
 		"login": "Log in",
 		"logout": "Log out",
 		"courses": "Programs",
 		"admin": "Admin",
-		"about": "About the Platform",
-		"services": "For Companies",
-		"clients": "Partners",
-		"contact": "Contact Us",
-		"profile": "Profile"
+		"about": "About",
+		"services": "Environmental consulting",
+		"clients": "Our clients",
+		"contact": "Contact us",
+		"profile": "My learning space",
+		"skip": "Skip to content",
+		"training": "Training & programs",
+		"allPrograms": "All training programs",
+		"freePrograms": "Free programs",
+		"verify": "Verify a certificate",
+		"search": "Search programs"
 	},
 	"certificate": {
 		"title": "Verify a certificate",
@@ -46,7 +52,37 @@
 		"completed": "has completed the requirements of the program",
 		"learningTime": "{{time}} · issued on {{date}}",
 		"number": "Certificate no. {{code}}",
-		"verifyAt": "Verify at {{url}}"
+		"verifyAt": "Verify at {{url}}",
+		"features": [
+			{
+				"title": "Unique code",
+				"text": "Every certificate has a code that never repeats, linked to the platform's registry."
+			},
+			{
+				"title": "Direct link",
+				"text": "The verification link printed on the certificate opens this page with the code."
+			},
+			{
+				"title": "Permanent record",
+				"text": "The certificate record is kept on the platform for verification."
+			}
+		],
+		"codeHint": "The code is printed at the bottom of the certificate, and the verification link printed on it opens this page directly.",
+		"seal": "Digital seal",
+		"sealEn": "",
+		"sealDone": "Verified",
+		"copyLink": "Copy verification link",
+		"copied": "Verification link copied",
+		"hours": "Training hours",
+		"issued": "Issue date",
+		"signature": "Alroaa Natural Trading Company",
+		"printHint": "The certificate prints on A4 through the print dialog — choose \"Save as PDF\".",
+		"dl": {
+			"holder": "Name",
+			"course": "Program",
+			"issued": "Issue date",
+			"code": "Certificate code"
+		}
 	},
 	"notFound": {
 		"title": "404",
@@ -106,7 +142,49 @@
 			"invalidData": "Some of the details are not valid. Check them and try again.",
 			"imageTooLarge": "The picture is too large.",
 			"phoneTaken": "This phone number is already registered"
-		}
+		},
+		"side": {
+			"login": {
+				"title": "Your learning space is waiting",
+				"text": "Pick up where you left off, see your certificates and finish your programs.",
+				"items": [
+					"Your next lesson is worked out automatically",
+					"Your progress and exam results are saved",
+					"All your certificates in one place with a verification link"
+				]
+			},
+			"register": {
+				"title": "Start free in a minute",
+				"text": "Create your account to access the free programs, save your progress and receive your certificate.",
+				"items": [
+					"Free programs, no card needed",
+					"Your progress saved automatically on any device",
+					"A certificate with a verification code for every program you finish",
+					"Applied content ready for work"
+				],
+				"note": "By creating an account you agree to the privacy policy."
+			},
+			"recover": {
+				"title": "Get back into your account",
+				"text": "We email you a code to confirm it's you, then you choose a new password.",
+				"items": [
+					"A temporary code sent to your email",
+					"A new password in under a minute",
+					"Your progress and certificates stay as they are"
+				]
+			},
+			"verify": {
+				"title": "One last step to activate your account",
+				"text": "Confirm your email so we can send your notifications and certificates to it.",
+				"items": [
+					"A temporary code sent to your email",
+					"You can ask for a new code if it doesn't arrive",
+					"Your account is ready once confirmed"
+				]
+			}
+		},
+		"trouble": "Trouble logging in?",
+		"support": "Contact support"
 	},
 	"login": {
 		"title": "Log in",
@@ -180,13 +258,11 @@
 		"emptyEnrolled": "You haven't enrolled in any program yet.",
 		"emptyAuthored": "You haven't created a program yet.",
 		"eyebrow": "Training programs",
-		"subtitle": "Search by field, level and learning style",
+		"subtitle": "Filter by program type or price — every program shows its lessons and content before you enroll.",
 		"searchPlaceholder": "Search programs",
 		"resultCount_one": "1 result",
 		"resultCount_other": "{{count}} results",
 		"resultCount_zero": "No results",
-		"noResults": "No programs match your search.",
-		"clearSearch": "Clear search",
 		"viewProgram": "View program",
 		"breadcrumb": "Breadcrumb",
 		"lessonCount_one": "1 lesson",
@@ -203,7 +279,7 @@
 		"examCount_other": "{{count}} exams",
 		"tabs": {
 			"overview": "Overview",
-			"content": "Content",
+			"content": "Curriculum",
 			"exams": "Exams"
 		},
 		"facts": {
@@ -211,7 +287,69 @@
 			"duration": "Duration",
 			"exams": "Exams"
 		},
-		"introVideo": "Introduction video"
+		"introVideo": "Introduction video",
+		"filters": {
+			"title": "Filter results",
+			"show": "Programs",
+			"price": "Price",
+			"free": "Free",
+			"paid": "Paid",
+			"reset": "Reset filters",
+			"help": "Need help choosing a program?",
+			"helpLink": "Message us"
+		},
+		"sort": {
+			"label": "Sort results",
+			"newest": "Sort: newest",
+			"priceAsc": "Price: low to high",
+			"priceDesc": "Price: high to low"
+		},
+		"noResultsTitle": "No matching results",
+		"noResultsHint": "Try a broader word or remove some filters.",
+		"reset": "Reset",
+		"about": "About this program",
+		"lessonsShort": "{{count}} min",
+		"freeAccess": "Full access, no fees",
+		"includes": {
+			"lessons": "{{count}} lessons in {{sections}} sections",
+			"exam": "A final exam with announced rules",
+			"certificate": "A certificate with a verification code on completion",
+			"anywhere": "Learn on any device, any time"
+		},
+		"before": {
+			"title": "What you need before starting",
+			"items": [
+				"An account on the platform (one minute)",
+				"A modern browser — your phone is enough",
+				"No prerequisites"
+			]
+		},
+		"share": {
+			"title": "Share the program",
+			"copy": "Copy link",
+			"copied": "Link copied",
+			"ask": "Ask a question"
+		},
+		"business": {
+			"title": "For organizations",
+			"text": "Need team training or environmental consulting for your organization? Talk to our consulting team.",
+			"more": "Learn more"
+		},
+		"curriculumSummary": "{{sections}} sections · {{lessons}} lessons{{duration}}. A lesson completes automatically when you watch 95% of it.",
+		"examPanel": "Final exam",
+		"lessonOf": "Lesson {{n}} of {{total}}",
+		"sectionLesson": "Section {{section}}: {{title}}",
+		"prevLesson": "Previous lesson",
+		"nextLesson": "Next lesson",
+		"allDetails": "All program details",
+		"contentCount": "Program content · {{count}} lessons",
+		"doneOf": "{{done}} of {{total}} done — {{percent}}%",
+		"lessonNotes": "Lesson notes",
+		"related": {
+			"eyebrow": "Related",
+			"title": "Programs you may like"
+		},
+		"sections": "sections"
 	},
 	"admin": {
 		"title": "Manage programs",
@@ -444,91 +582,225 @@
 		"company": "Alroaa Natural Trading Company",
 		"description": "An Arabic-first platform for environmental skills: applied programs that link each lesson to a task and an assessment, for individuals and companies.",
 		"cta": {
-			"title": "Contact Us for Environmental Consulting",
-			"text": "We are here to help you achieve the best environmental outcomes. Contact us today to see how we can support your projects and strengthen your commitment to sustainability.",
-			"button": "Contact Us"
+			"title": "Ready to start your first program?",
+			"text": "Create your free account and start with a foundation program — no card, no commitment.",
+			"register": "Create your account",
+			"programs": "Browse programs",
+			"consultTitle": "Does your organization need this study or service delivered?",
+			"consultText": "Talk to our consulting team at Alroaa Natural Trading Company — we plan, deliver and document your environmental compliance from start to approval.",
+			"consultButton": "Request a consultation"
 		},
 		"footer": {
-			"about": "Alroaa Natural Trading Company — innovative environmental solutions improving quality of life in line with Saudi Vision 2030.",
-			"services": "Services",
+			"about": "A Saudi platform for professional environmental learning: applied programs in Arabic, verifiable certificates, and paths designed for environmental jobs in the Kingdom.",
+			"services": "Environmental consulting",
 			"contact": "Contact",
 			"address": "Riyadh, Saudi Arabia",
-			"rights": "Alroaa Natural Trading Company. All rights reserved.",
+			"rights": "Alroaa Natural Trading Company — All rights reserved",
 			"payments": "Payment methods",
-			"privacy": "Privacy Policy"
+			"privacy": "Privacy",
+			"badges": [
+				"Saudi Vision 2030",
+				"Original Arabic content",
+				"Secure payment"
+			],
+			"labels": {
+				"address": "Address",
+				"email": "Email",
+				"phone": "Phone",
+				"cr": "Commercial registration"
+			},
+			"crValue": "CR {{cr}}",
+			"learn": "Learn",
+			"platform": "Platform",
+			"allPrograms": "All programs",
+			"privacyFull": "Privacy Policy",
+			"help": "Help"
 		},
 		"home": {
 			"title": "Home",
 			"hero": {
-				"eyebrow": "Environmental knowledge turned into practice",
-				"title": "Grow your skills. Build lasting impact.",
-				"text": "Applied programs in environmental compliance, inspection, waste, reserves and wildlife.",
-				"programs": "Explore programs",
-				"companies": "Corporate training solutions"
+				"kicker": "Environmental knowledge turned into practice",
+				"title": "Applied environmental learning",
+				"titleEm": "that opens a career path",
+				"lead": "Gain experience and sharpen your skills in environmental inspection, wildlife protection and protected-area management through specialized programs and hands-on activities offered for the first time in the Kingdom.",
+				"programs": "Browse programs",
+				"consult": "Request environmental consulting",
+				"help": "Pick a topic you care about and see the program's goals and content before you sign up.",
+				"trust": [
+					"Flexible learning",
+					"Hands-on activities",
+					"Paths that grow with you"
+				]
 			},
 			"search": {
-				"placeholder": "Search for a skill or training program…",
-				"button": "Search"
+				"placeholder": "Search for a program or skill...",
+				"button": "Find a program"
 			},
-			"programs": {
-				"title": "Latest programs"
-			},
-			"fields": {
-				"title": "Start from the field closest to you",
-				"all": "View all programs",
-				"view": "View programs",
-				"items": {
-					"compliance": {
-						"title": "Environmental compliance",
-						"tag": "For graduates",
-						"meta": "Applied learning · Arabic"
-					},
-					"inspection": {
-						"title": "Environmental inspection",
-						"tag": "For practitioners",
-						"meta": "Applied learning · Arabic"
-					},
-					"waste": {
-						"title": "Waste management",
-						"tag": "For employees",
-						"meta": "Applied learning · Arabic"
-					},
-					"wildlife": {
-						"title": "Wildlife",
-						"tag": "For enthusiasts",
-						"meta": "Applied learning · Arabic"
-					}
-				}
-			},
-			"services": {
-				"eyebrow": "For companies",
-				"title": "Environmental solutions and services for companies"
+			"stats": {
+				"programs": "Training programs",
+				"free": "Free programs"
 			},
 			"why": {
-				"eyebrow": "Why us",
-				"title": "Experts in environment and sustainable development",
-				"text": "Our team of experts and consultants spans many fields of environment and sustainable development, with more than 25 years of accumulated experience."
+				"eyebrow": "Why Alroaa Learning",
+				"title": "Learning that comes from the field, not from slides",
+				"text": "Every program is built on a real work case: a regulatory document, an inspection visit, a waste log or an audit report — then a test that makes sure you can do the work again.",
+				"more": "How we build the content",
+				"items": [
+					{
+						"title": "Field-based curriculum",
+						"text": "Every lesson comes from a real work case: a document, a visit, a violation, a report."
+					},
+					{
+						"title": "Verifiable certificate",
+						"text": "A unique code on every certificate, and a page employers can check in seconds."
+					},
+					{
+						"title": "Learning without confusion",
+						"text": "One clear path: program → section → lesson → exam → certificate."
+					},
+					{
+						"title": "Job readiness",
+						"text": "Templates and documents used at work: logs, minutes, management plans."
+					}
+				]
+			},
+			"programs": {
+				"eyebrow": "Programs",
+				"title": "Start here",
+				"text": "The latest training programs on the platform, each showing its lessons and content before you enroll.",
+				"all": "All programs"
+			},
+			"steps": {
+				"eyebrow": "How it works",
+				"title": "Four steps from sign-up to certificate",
+				"items": [
+					{
+						"title": "Choose your program",
+						"text": "Clear professional programs, each with its own content and requirements."
+					},
+					{
+						"title": "Learn lesson by lesson",
+						"text": "Short videos + applied content + an exam at the end of the program."
+					},
+					{
+						"title": "Apply it at your site",
+						"text": "Practical tasks you carry out in your real work environment."
+					},
+					{
+						"title": "Get your certificate",
+						"text": "A certificate with a verification code and training hours added to your profile."
+					}
+				]
+			},
+			"cert": {
+				"eyebrow": "The certificate",
+				"title": "A certificate employers can verify in seconds",
+				"text": "Every certificate carries a unique code that opens a verification page showing the name, program, hours and issue date — no emails, no waiting.",
+				"checks": [
+					"Training hours stated clearly",
+					"A unique verification code per certificate",
+					"A public verification page for employers",
+					"Kept permanently in your profile"
+				],
+				"verify": "Try verifying a certificate",
+				"visualTitle": "Certificate of program completion",
+				"visualName": "Learner name",
+				"visualDone": "has successfully completed the program requirements",
+				"visualCourse": "Training program name",
+				"seal": "Verified certificate"
+			},
+			"audience": {
+				"eyebrow": "Who it's for",
+				"title": "Designed for four different situations",
+				"text": "The same content, but a different starting point — so we guide you to the right one.",
+				"items": [
+					{
+						"title": "New graduates",
+						"text": "Looking for your first job in the environmental sector? Start with a foundation program, then specialized programs crowned by a certificate that stresses skill over slogans."
+					},
+					{
+						"title": "Current employees",
+						"text": "Working at a facility and need to update your knowledge of regulations or prepare for an inspection? Short, focused programs you can apply right away."
+					},
+					{
+						"title": "Career changers",
+						"text": "Moving into the environment from a nearby field? A structured path that gives you the terms, context and documents without wasting time."
+					},
+					{
+						"title": "Organizations and teams",
+						"text": "Need to raise your team's readiness before an audit or inspection? Group training and specialized environmental consulting."
+					}
+				]
 			},
 			"partners": {
-				"title": "Success Partners"
+				"eyebrow": "Partners in success",
+				"title": "Organizations we're proud to work with"
+			},
+			"faq": {
+				"eyebrow": "FAQ",
+				"title": "Questions asked before buying",
+				"items": [
+					{
+						"q": "Is the certificate officially accredited?",
+						"a": "The certificate is issued by Alroaa Learning and documents that you completed the program and its hours. Anyone can verify it with the certificate code on the verification page."
+					},
+					{
+						"q": "Do I need an engineering background to start?",
+						"a": "No. Foundation programs are designed for people starting from zero, and terms are explained in the first lesson. Advanced programs assume practical experience or a completed foundation program."
+					},
+					{
+						"q": "How does payment work?",
+						"a": "Payment is online and secure through mada, credit cards and Apple Pay, and the whole program unlocks as soon as the payment is confirmed."
+					},
+					{
+						"q": "Can I try a program before buying?",
+						"a": "Yes. Enrolling is free and opens the lessons marked \"Preview\", and some programs are entirely free."
+					}
+				]
 			}
 		},
 		"about": {
-			"title": "About Us",
-			"sub": "A deep understanding of environmental culture in the Kingdom and sustainable planning for environmental challenges.",
-			"whoTitle": "Who We Are",
-			"p1": "Alroaa Natural Trading Company is guided by a deep understanding of environmental culture in Saudi Arabia, sustainable planning to meet environmental challenges, and scientific contribution to environmental solutions serving society within a civilized vision.",
-			"p2": "We recognize the importance of young national talent and work to develop it and involve it in decision-making, by hiring outstanding environmental experts, developing their skills and delivering services that earn client satisfaction.",
-			"p3": "Our clients’ trust comes first. Building communication bridges and delivering consulting at a level worthy of our clients is a priority we take pride in, out of respect for their opinions and a commitment to meeting their needs with quality and credibility.",
-			"mission": {
-				"title": "Our Mission",
-				"text": "Providing specialized environmental consulting based on scientific knowledge and innovation to support sustainability and protect natural resources, while complying with local and international environmental laws and keeping pace with their continuous updates."
+			"title": "About",
+			"heading": "An integrated platform for environmental learning and consulting",
+			"sub": "Alroaa Learning is a Saudi platform specialized in professional learning and consulting solutions for the environmental sector. It grew out of long field experience in environmental compliance, inspection and waste management, and turned that experience into applied training curricula and specialized consulting services for individuals and organizations.",
+			"whatTitle": "What we do",
+			"what": "We design applied training programs in Arabic for people who work — or want to work — in the Kingdom's environmental sector: environmental coordinators in factories, inspectors, waste officers, internal auditors and sustainability teams. Every program is built on a real work case and ends with an output you can use at work: a log, minutes, a plan or a report.",
+			"edgeTitle": "What sets us apart",
+			"edge": "All our training programs and environmental consulting follow the regulations in force in the Kingdom, and accredited programs and certificates are delivered under official accreditations that carry the name of the granting body.",
+			"missionTitle": "Our mission",
+			"mission": "To be the leading strategic partner for environmental transformation and capacity building in the Kingdom.",
+			"visionTitle": "Our vision",
+			"vision": "To qualify and empower national talent with specialized applied programs that support Vision 2030 and make an impact in the Saudi Green Initiative.",
+			"howTitle": "How we build the content",
+			"how": [
+				{
+					"title": "Lessons from reality:",
+					"text": "every lesson starts from a real work task grounded in official regulations."
+				},
+				{
+					"title": "Governance and continuous updates:",
+					"text": "technical review by accredited practitioners, updated as soon as regulations change."
+				},
+				{
+					"title": "Hands-on application:",
+					"text": "outputs are tied to practical tasks the learner carries out in their actual workplace."
+				},
+				{
+					"title": "Transparent measurement:",
+					"text": "ongoing assessment with exams whose rules are announced and pass marks set in advance."
+				}
+			],
+			"govTitle": "Certificate governance",
+			"gov": "Every certificate carries a unique code recorded in the platform's registry, and a public verification page shows the name, program, hours and issue date.",
+			"numbersTitle": "The platform in numbers",
+			"numbers": {
+				"programs": "Programs",
+				"lessons": "Lessons",
+				"free": "Free programs",
+				"exams": "Exams"
 			},
-			"vision": {
-				"title": "Our Vision",
-				"text": "To be the preferred choice in environmental consulting, with innovative solutions that improve environmental quality and resource sustainability locally and regionally, enhancing quality of life in line with Saudi Vision 2030."
-			},
-			"goalsTitle": "Our Goals"
+			"contactTitle": "Contact",
+			"company": "Alroaa Natural Trading Company"
 		},
 		"services": {
 			"title": "Our Services",
@@ -581,7 +853,8 @@
 				"ncec": "National Center for Environmental Compliance",
 				"rakana": "Rakana Law Firm & Legal Consultancy",
 				"momah": "Ministry of Municipalities & Housing"
-			}
+			},
+			"eyebrow": "Partners in success"
 		},
 		"values": {
 			"quality": {
@@ -610,39 +883,81 @@
 			"g6": "Continuously developing our team and keeping pace with environmental advances to ensure professional excellence"
 		},
 		"contact": {
-			"title": "Contact for Environmental Consulting",
-			"sub": "We are here to help you achieve the best environmental results and strengthen your commitment to sustainability.",
-			"formTitle": "Send us a message",
+			"title": "Contact us",
+			"sub": "Choose your request type so it reaches the right person the first time.",
+			"formTitle": "Contact form",
 			"formSub": "Tell us about your project or question and we will get back to you.",
 			"panelTitle": "Prefer a quick chat?",
 			"panelText": "Reach our team directly on WhatsApp for fast answers about programs, training and environmental consulting.",
 			"whatsappCta": "Chat on WhatsApp",
 			"followUs": "Follow us",
-			"pageTitle": "Contact Us",
+			"pageTitle": "Contact us",
 			"address": "Address",
 			"email": "Email",
 			"phone": "Phone",
 			"whatsapp": "WhatsApp",
 			"addressValue": "Riyadh, Saudi Arabia",
 			"form": {
-				"name": "Name *",
-				"phone": "Phone",
-				"email": "Email *",
-				"message": "Your message *",
-				"send": "Send",
-				"sending": "Sending..."
+				"name": "Name",
+				"phone": "Mobile",
+				"email": "Email",
+				"message": "Details",
+				"send": "Send the message",
+				"sending": "Sending...",
+				"namePh": "Your full name",
+				"messagePh": "Write details that help us answer accurately…"
 			},
 			"errors": {
 				"invalid": "Please fill in the required fields correctly.",
 				"send": "Sorry, your message could not be sent. Please try again or contact us on WhatsApp."
 			},
-			"sent": "Thank you, your message was received and we will contact you soon."
+			"sent": "Thank you, your message was received and we will contact you soon.",
+			"type": "Request type",
+			"types": [
+				"Question about a training program",
+				"Account or log-in problem",
+				"Question about a certificate or verifying one",
+				"Training for a team at an organization",
+				"Environmental consulting request",
+				"Suggest a path or content",
+				"Partnership or collaboration"
+			],
+			"who": "I am",
+			"whoPerson": "A learner / individual",
+			"whoOrg": "An organization / employer",
+			"org": "Organization (optional)",
+			"orgPh": "Organization name",
+			"subject": "Your training goal / message subject",
+			"subjectPh": "Example: I need to prepare for an environmental inspection at a food factory",
+			"agree": "I agree to my data being processed to answer this request under the",
+			"details": "Contact details",
+			"hq": "Head office:",
+			"emailLabel": "Email:",
+			"phoneLabel": "Phone:",
+			"salesNote": "Sales and business development",
+			"crLabel": "Commercial registration:",
+			"siteLabel": "Website:",
+			"hours": "Response hours: Sunday–Thursday, 9 am – 4 pm.",
+			"consultTitle": "For organizations",
+			"consultText": "Need environmental consulting or training for a team? See our consulting services.",
+			"consultButton": "Environmental consulting",
+			"verifyTitle": "Verify a certificate",
+			"verifyText": "No need to email us to verify — use the verification page with the certificate code.",
+			"verifyButton": "Verification page",
+			"messageLines": {
+				"type": "Request type",
+				"who": "Sender",
+				"org": "Organization",
+				"subject": "Subject",
+				"sector": "Sector",
+				"service": "Service"
+			}
 		},
 		"privacy": {
 			"title": "Privacy Policy",
 			"sub": "How Alroaa Natural Trading Company and the Alroaa Learning platform collect, use and protect your personal information.",
 			"updated": "Last updated: {{date}}",
-			"toc": "On this page",
+			"toc": "Contents",
 			"intro": "At Alroaa Natural Trading Company and its learning platform, Alroaa Learning, we are committed to the highest privacy standards in collecting and using your personal information, in line with the Personal Data Protection Law of the Kingdom of Saudi Arabia. This Privacy Policy explains what data we collect, how we use it, when we share it, and the rights you have over it.",
 			"contactTitle": "Contact us",
 			"contactText": "For any question about this policy, or to exercise any of your rights, email us or reach us through the Contact Us page.",
@@ -738,6 +1053,438 @@
 					"intro": "We may change or update this policy from time to time as needed to meet requirements and standards, so we recommend reviewing it regularly. Changes take effect as soon as they are published on this page, and the \"Last updated\" date above shows when it last changed."
 				}
 			]
+		},
+		"topbar": {
+			"tagline": "A Saudi platform for environmental and professional learning",
+			"verifiable": "Certificates verifiable by code",
+			"business": "For organizations"
+		},
+		"consulting": {
+			"title": "Environmental consulting",
+			"company": "Alroaa Natural Trading Company",
+			"companyEn": "ALROAA NATURAL TRADING COMPANY",
+			"kicker": "Saudi Vision 2030 · Sustainability · Quality of life",
+			"heading": "Environmental consulting",
+			"headingEm": "that builds a sustainable future",
+			"lead": "Specialized environmental consulting built on scientific knowledge and innovation, to support environmental sustainability and protect natural resources — from the registration and permit to the impact study and the final report.",
+			"request": "Request a consultation",
+			"browse": "Browse services",
+			"trust": [
+				"Multidisciplinary team",
+				"Documented outputs",
+				"Coverage across the Kingdom"
+			],
+			"card": {
+				"title": "Initial diagnostic session",
+				"text": "30 minutes with a consultant — we identify the regulatory gap and the next step.",
+				"sales": "Business development",
+				"call": "Call",
+				"projects": "Projects",
+				"email": "Email",
+				"address": "Address",
+				"cr": "CR",
+				"book": "Book the session"
+			},
+			"ach": {
+				"eyebrow": "Track record",
+				"title": "Numbers that speak for our impact in the field",
+				"text": "Over more than 25 years we have built a documented record with government bodies, major industrial facilities and individuals — from the first environmental registration to the final approved report.",
+				"items": [
+					{
+						"value": "12,000",
+						"label": "clients from the public and private sectors and individuals"
+					},
+					{
+						"value": "74",
+						"label": "successful environmental projects delivered"
+					},
+					{
+						"value": "5,000",
+						"label": "environmental permits and operating licenses issued or renewed"
+					},
+					{
+						"value": "250+",
+						"label": "environmental and social impact assessments"
+					},
+					{
+						"value": "30",
+						"label": "consultants, engineers and staff on the team"
+					},
+					{
+						"value": "13",
+						"label": "administrative regions with field coverage"
+					},
+					{
+						"value": "10",
+						"label": "industrial and service sectors we serve"
+					},
+					{
+						"value": "96%",
+						"label": "on-time delivery of outputs"
+					},
+					{
+						"value": "98%",
+						"label": "client satisfaction with output quality"
+					},
+					{
+						"value": "+25",
+						"label": "years of accumulated experience"
+					}
+				],
+				"sectorsLabel": "Sectors we serve:",
+				"sectors": [
+					"Oil and gas",
+					"Petrochemicals",
+					"Mining",
+					"Renewable energy",
+					"Water and wastewater",
+					"Waste management",
+					"Construction",
+					"Transport and logistics",
+					"Healthcare",
+					"Education",
+					"Government bodies",
+					"Individuals"
+				]
+			},
+			"trustSection": {
+				"eyebrow": "Trust and commitment",
+				"title": "Our competitive edge",
+				"text": "We don't sell promises: every number above has a file and an output behind it — double internal review, documented outputs, and a team that responds when agreed.",
+				"items": [
+					{
+						"value": "100%",
+						"title": "Complete files on first submission",
+						"text": "Double internal review of every file before it goes to the regulator, to reduce comments and resubmissions."
+					},
+					{
+						"value": "48 hrs",
+						"title": "Average first response time",
+						"text": "An initial response to every consulting request within two working days, with scope and duration set before work starts."
+					},
+					{
+						"value": "18",
+						"title": "Major industrial projects",
+						"text": "Major facilities in oil and gas, petrochemicals and mining, with integrated field and office teams."
+					},
+					{
+						"value": "13",
+						"title": "Administrative regions covered",
+						"text": "Teams that reach the project site anywhere in the Kingdom, with visit reports documented with photos and coordinates."
+					}
+				]
+			},
+			"services": {
+				"eyebrow": "What we offer",
+				"title": "Integrated environmental services under one roof",
+				"text": "From the first environmental registration to a sustainability report: every service has defined outputs and a stated duration, delivered to the requirements of the Kingdom's regulators.",
+				"count": "Nine services · multidisciplinary team",
+				"requestThis": "Request this service",
+				"items": [
+					{
+						"title": "Environmental registrations and permits",
+						"text": "Issuing and renewing the environmental registration and operating permits, and building a file that meets the National Center for Environmental Compliance requirements.",
+						"chips": [
+							"Environmental registration",
+							"Construction permit",
+							"Operating permit",
+							"Renewal and follow-up"
+						]
+					},
+					{
+						"title": "Environmental and social impact assessments",
+						"text": "EIA and ESIA studies from scoping to the environmental and social management plan, ready for approval and financing.",
+						"chips": [
+							"Scoping",
+							"Baseline",
+							"Impact assessment",
+							"ESMP"
+						]
+					},
+					{
+						"title": "Environmental audit and compliance review",
+						"text": "An independent audit of existing facilities that identifies compliance gaps and turns them into a corrective plan with dates and owners.",
+						"chips": [
+							"Internal audit",
+							"Compliance review",
+							"Corrective plan",
+							"Close-out verification"
+						]
+					},
+					{
+						"title": "Environmental plans and systems",
+						"text": "Building an ISO 14001 environmental management system, emergency and spill response plans, and hazardous waste management.",
+						"chips": [
+							"ISO 14001",
+							"Emergency plans",
+							"Waste management",
+							"Operating procedures"
+						]
+					},
+					{
+						"title": "Environmental measurements and analysis",
+						"text": "Monitoring programs for air, emissions, water, noise and soil, with calibrated equipment and reports accepted by regulators.",
+						"chips": [
+							"Air quality",
+							"Stack emissions",
+							"Wastewater",
+							"Noise"
+						]
+					},
+					{
+						"title": "Waste management and circular economy",
+						"text": "Classifying, documenting and tracking industrial and hazardous waste, and designing measurable reduction and recycling programs.",
+						"chips": [
+							"Classification",
+							"Tracking",
+							"Contractors",
+							"Reduce and recycle"
+						]
+					},
+					{
+						"title": "Environmental emergency response",
+						"text": "Plans, scenarios and drills for spills and incidents, including the containment equipment and teams required.",
+						"chips": [
+							"Scenarios",
+							"Containment equipment",
+							"Drills",
+							"Reports"
+						]
+					},
+					{
+						"title": "Sustainability and ESG reporting",
+						"text": "Building sustainability indicators and disclosure reports, preparing for external assurance and linking them to net-zero goals.",
+						"chips": [
+							"Indicators",
+							"Boundaries",
+							"Report",
+							"External assurance"
+						]
+					},
+					{
+						"title": "Biodiversity and environmental offsetting",
+						"text": "Habitat and species surveys, mitigation measures, offset plans and long-term monitoring indicators.",
+						"chips": [
+							"Surveys",
+							"Critical habitats",
+							"Mitigation",
+							"Offsetting"
+						]
+					}
+				]
+			},
+			"featured": {
+				"badge": "Most requested service",
+				"artTitle": "Environmental and social impact assessments",
+				"artItems": [
+					"Scoping and environmental baseline",
+					"Impacts, alternatives and cumulative effects",
+					"Environmental and social management plan (ESMP)",
+					"Community engagement and grievance mechanism",
+					"A file ready for approval and financing"
+				],
+				"request": "Request a study",
+				"title": "Practical studies that make a difference — not ones filed away",
+				"text": "Our work starts from the real impact and the strategic decision required; we combine realistic field analysis with management plans and environmental solutions that are implementable, financeable and meet every requirement.",
+				"facts": [
+					{
+						"value": "3–5 weeks",
+						"label": "for small projects"
+					},
+					{
+						"value": "8–16 weeks",
+						"label": "for multi-site projects"
+					},
+					{
+						"value": "Team",
+						"label": "environmental + social + measurements"
+					}
+				],
+				"note": "The work includes field surveys documented with photos and site coordinates, equipment calibration records, and an evidence file attached to the study on request."
+			},
+			"process": {
+				"eyebrow": "How we work",
+				"title": "Five clear steps from request to close-out",
+				"text": "No surprises in the schedule and no hidden items in the offer.",
+				"step": "Step {{n}}",
+				"items": [
+					{
+						"title": "Initial diagnosis",
+						"text": "A visit or short session to establish the regulatory status, missing permits and urgent risks."
+					},
+					{
+						"title": "Scope and technical offer",
+						"text": "A technical memo with a timeline, defined outputs and a transparent financial offer with no hidden items."
+					},
+					{
+						"title": "Delivery and study",
+						"text": "A multidisciplinary team carries out the measurements and studies and drafts the files to the regulator's requirements."
+					},
+					{
+						"title": "Submission and follow-up",
+						"text": "Submitting the application and responding to comments until issuance or approval."
+					},
+					{
+						"title": "Report and close-out",
+						"text": "Handing over a complete, archived file and a compliance plan that protects the facility at the next renewal."
+					}
+				]
+			},
+			"why": {
+				"eyebrow": "Why us",
+				"title": "Experts in environment and sustainable development",
+				"text": "A team of experts and consultants in environment and sustainable development with more than 25 years of combined experience, who have worked both as regulators and in the field at facilities — so they know what the regulator looks for before it asks.",
+				"values": [
+					{
+						"title": "Quality",
+						"text": "Double technical review of every output before delivery, and adherence to standards and regulatory limits."
+					},
+					{
+						"title": "Innovation",
+						"text": "Measurement tools and digitized records that save time and reduce recurring errors."
+					},
+					{
+						"title": "Dedication",
+						"text": "One account manager follows the project from start to close, with no hand-offs between departments."
+					},
+					{
+						"title": "Commitment",
+						"text": "Announced deadlines, written outputs and full confidentiality of the facility's data."
+					}
+				]
+			},
+			"cred": {
+				"title": "Accreditation and licensing",
+				"entity": "Legal entity",
+				"cr": "Commercial registration",
+				"scope": "Scope of work",
+				"scopeValue": "All regions of the Kingdom",
+				"licensed": "Licensed environmental services",
+				"licensedItems": [
+					"Environmental consulting",
+					"Environmental training and capacity building"
+				],
+				"cardTitle": "License card",
+				"cardText": "Licensed by the National Center for Environmental Compliance to provide environmental consulting, environmental training and capacity building in the Kingdom of Saudi Arabia.",
+				"profile": "Request the company profile"
+			},
+			"sectors": {
+				"eyebrow": "Sectors",
+				"title": "Sectors whose operations we know in detail",
+				"text": "Every sector has its own risks and critical inspection points — so we don't use one template for everyone.",
+				"items": [
+					"Industry and manufacturing",
+					"Oil and gas",
+					"Mining",
+					"Renewable energy",
+					"Infrastructure and transport",
+					"Food and beverages",
+					"Healthcare",
+					"Real estate development",
+					"Logistics",
+					"Water and wastewater"
+				],
+				"partnersTitle": "Bodies we deal with in our scope of work",
+				"partners": "Ministry of Environment, Water and Agriculture · National Center for Environmental Compliance · National Center for Waste Management · National Center for Vegetation Cover Development · Ministry of Industry and Mineral Resources · Ministry of Municipalities and Housing",
+				"partnersNote": "These bodies are listed as regulatory or professional counterparts, not as accreditations or endorsements."
+			},
+			"cases": {
+				"eyebrow": "Samples of our work",
+				"title": "Three areas we're often called in for",
+				"text": "Illustrative samples of the kind of output — not promotional numbers.",
+				"items": [
+					{
+						"tags": [
+							"Permits",
+							"Measurements"
+						],
+						"title": "An operating permit file for an industrial facility",
+						"text": "The permit file was rebuilt from scratch after records were lost: source classification, emission measurements and an approved self-monitoring plan."
+					},
+					{
+						"tags": [
+							"Audit",
+							"Plan"
+						],
+						"title": "Turning inspection comments into closed compliance",
+						"text": "Seven comments from a regulatory visit became a corrective plan with owners and dates, and the file was closed with a field verification report."
+					},
+					{
+						"tags": [
+							"Waste",
+							"Tracking"
+						],
+						"title": "A waste reduction program for a production site",
+						"text": "Classifying and documenting the waste chain from generation point to disposal certificate, with a separation and recycling program measurable every month."
+					}
+				]
+			},
+			"faq": {
+				"eyebrow": "Client questions",
+				"title": "What's asked before signing",
+				"items": [
+					{
+						"q": "What's the difference between an environmental registration and an environmental permit?",
+						"a": "The registration records the facility with the competent authority and sets its activity and classification; the permit approves carrying out the activity under specific environmental conditions (construction or operating). Many facilities have a registration without a valid operating permit — one of the most common causes of violations."
+					},
+					{
+						"q": "How long does an environmental impact assessment take?",
+						"a": "It depends on the project's size, classification and available baseline data: small projects may finish in 3–5 weeks, while large multi-site projects need 8–16 weeks including field surveys and community engagement."
+					},
+					{
+						"q": "Do you work outside Riyadh?",
+						"a": "Yes, we work in every region of the Kingdom. Measurement and survey teams travel to the site, and part of the follow-up can be managed remotely with weekly photo-documented reports."
+					},
+					{
+						"q": "What do I need to start a request?",
+						"a": "Just three things: a description of the activity or project, your latest regulatory document (registration, permit or inspection report), and a technical contact. The first diagnostic session commits you to nothing."
+					},
+					{
+						"q": "Do you help respond to regulator comments?",
+						"a": "Yes, it's one of the things we're called in for most: a technical response to each comment with evidence and documents, a corrective plan with dates, then field verification of the close-out."
+					},
+					{
+						"q": "Do you train the facility's team?",
+						"a": "Yes, through Alroaa Learning in the same group: applied programs in compliance, inspection and waste, and in-house training can be arranged for the team before an inspection or audit."
+					}
+				]
+			},
+			"bridge": {
+				"eyebrow": "One group · two names",
+				"title": "From consulting to competence",
+				"text": "We fix compliance at the facility and train the team that keeps it. That's why Alroaa Natural Trading Company and Alroaa Learning work in one group: a consulting service that closes the file, and a training platform that stops the problem from coming back.",
+				"programs": "Browse training programs",
+				"clients": "Our clients"
+			},
+			"contact": {
+				"eyebrow": "Contact us",
+				"title": "Start with a no-obligation diagnostic session",
+				"text": "Tell us the type of activity and your latest regulatory document, and we'll come back with an initial memo: what's missing, its risks and the next step.",
+				"direct": "Direct line",
+				"projects": "Projects department",
+				"sales": "Sales and business development",
+				"email": "Email",
+				"address": "Address",
+				"hours": "Working hours: Sunday–Thursday, 9 am – 5 pm"
+			},
+			"form": {
+				"title": "Consultation request",
+				"name": "Name *",
+				"namePh": "Full name",
+				"org": "Organization",
+				"orgPh": "Organization name",
+				"email": "Email *",
+				"phone": "Mobile *",
+				"sector": "Sector",
+				"service": "Service needed",
+				"choose": "Choose…",
+				"message": "Short description of the case *",
+				"messagePh": "Example: a food facility with an environmental registration but no operating permit, which received two comments at its last visit.",
+				"agree": "I agree to my data being processed to answer this request under the",
+				"submit": "Send the request",
+				"sending": "Sending the request...",
+				"subject": "Environmental consultation request"
+			}
 		}
 	},
 	"profile": {
@@ -762,14 +1509,36 @@
 			"active": "My current programs",
 			"activeHint": "Programs in progress",
 			"completed": "Completed programs",
-			"completedHint": "Programs you finished"
+			"completedHint": "Programs you finished",
+			"certificates": "Certificates",
+			"certificatesHint": "Verifiable",
+			"all": "All my programs",
+			"allHint": "Since you joined"
 		},
 		"image": "Profile picture",
 		"gender": "Gender",
 		"dob": "Date of birth",
 		"memberSince": "Member since",
 		"notSet": "Not set",
-		"phone": "Phone number"
+		"phone": "Phone number",
+		"greeting": "Hello {{name}}, welcome to your learning space",
+		"learner": "Learner",
+		"addProgram": "Add a program",
+		"nav": {
+			"overview": "Overview",
+			"programs": "My programs",
+			"certificates": "My certificates",
+			"account": "My account",
+			"verify": "Verify a certificate",
+			"home": "Home page"
+		},
+		"table": {
+			"program": "Program",
+			"status": "Status",
+			"action": ""
+		},
+		"open": "Open",
+		"pay": "Complete payment"
 	},
 	"toast": {
 		"loggedIn": "Logged in successfully",

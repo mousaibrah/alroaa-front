@@ -1,26 +1,28 @@
 import type { InputHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 	id: string;
 	label: string;
+	// Small grey line under the input.
+	hint?: string;
 	// Translation key coming from the zod schema.
 	error?: string;
 }
 
-export default function FormField({ id, label, error, ...inputProps }: FormFieldProps) {
+// Label + input + hint + error, styled by `.form-row` in the design.
+export default function FormField({ id, label, hint, error, ...inputProps }: FormFieldProps) {
 	const { t } = useTranslation();
 
 	return (
-		<div className="grid gap-1.5">
-			<Label htmlFor={id}>{label}</Label>
-			<Input id={id} aria-invalid={error ? true : undefined} {...inputProps} />
+		<div className="form-row">
+			<label htmlFor={id}>{label}</label>
+			<input id={id} aria-invalid={error ? true : undefined} {...inputProps} />
+			{hint && <span className="hint">{hint}</span>}
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<span role="alert" className="err show">
 					{t(error as never)}
-				</p>
+				</span>
 			)}
 		</div>
 	);

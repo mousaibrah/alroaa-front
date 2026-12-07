@@ -3,14 +3,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
 import { paths } from '@/routes/paths';
 import { forgotPassword } from '../../api/auth';
 import { authErrorKey } from '../../auth/authError';
@@ -59,42 +51,35 @@ export default function ForgotPasswordForm() {
 	};
 
 	return (
-		<Card className="mx-auto w-full max-w-md">
-			<CardHeader>
-				<CardTitle role="heading" aria-level={1} className="text-2xl font-bold">
-					{t('forgot.title')}
-				</CardTitle>
-				<CardDescription>{t('forgot.description')}</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-					<ErrorBanner message={serverError ? t(serverError as never) : null} />
+		<>
+			<header className="mb-5">
+				<h1>{t('forgot.title')}</h1>
+				<p className="muted small mb-0">{t('forgot.description')}</p>
+			</header>
+			<form onSubmit={handleSubmit(onSubmit)} noValidate>
+				<ErrorBanner message={serverError ? t(serverError as never) : null} />
 
-					<FormField
-						id="email"
-						type="email"
-						autoComplete="email"
-						autoFocus
-						label={t('auth.email')}
-						placeholder={t('auth.emailPlaceholder')}
-						error={errors.email?.message}
-						{...register('email')}
-					/>
+				<FormField
+					id="email"
+					type="email"
+					autoComplete="email"
+					autoFocus
+					label={t('auth.email')}
+					placeholder={t('auth.emailPlaceholder')}
+					error={errors.email?.message}
+					{...register('email')}
+				/>
 
-					<Button type="submit" disabled={isSubmitting} className="w-full">
-						{isSubmitting ? t('forgot.submitting') : t('forgot.submit')}
-					</Button>
+				<button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg btn-block">
+					{isSubmitting ? t('forgot.submitting') : t('forgot.submit')}
+				</button>
 
-					<p className="text-center text-sm text-muted-foreground">
-						<Link
-							to={paths.login}
-							state={state?.from ? { from: state.from } : undefined}
-							className="font-medium text-primary hover:underline">
-							{t('verify.backToLogin')}
-						</Link>
-					</p>
-				</form>
-			</CardContent>
-		</Card>
+				<p className="small center mt-4">
+					<Link to={paths.login} state={state?.from ? { from: state.from } : undefined}>
+						{t('verify.backToLogin')}
+					</Link>
+				</p>
+			</form>
+		</>
 	);
 }

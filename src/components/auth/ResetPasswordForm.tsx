@@ -6,16 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { Label } from '@/components/ui/label';
 import { paths } from '@/routes/paths';
 import { forgotPassword } from '../../api/auth';
 import { verifyErrorKey } from '../../auth/authError';
@@ -101,116 +92,106 @@ export default function ResetPasswordForm() {
 	};
 
 	return (
-		<Card className="mx-auto w-full max-w-md">
-			<CardHeader className="items-center text-center">
+		<>
+			<header className="mb-5 text-center">
 				<span className="mx-auto mb-2 grid size-14 place-items-center rounded-full bg-sand text-primary">
 					<KeyRound className="size-7" aria-hidden />
 				</span>
-				<CardTitle role="heading" aria-level={1} className="text-2xl font-bold">
-					{t('reset.title')}
-				</CardTitle>
-				<CardDescription>
+				<h1>{t('reset.title')}</h1>
+				<p className="muted small mb-0">
 					{t('reset.description', { length: CODE_LENGTH })}{' '}
 					<bdi dir="ltr" className="font-medium text-foreground">
 						{email}
 					</bdi>
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-					<ErrorBanner message={error ? t(error as never) : null} />
+				</p>
+			</header>
+			<form onSubmit={handleSubmit(onSubmit)} noValidate>
+				<ErrorBanner message={error ? t(error as never) : null} />
 
-					<div className="grid gap-1.5">
-						<Label htmlFor="reset-code" className="justify-center">
-							{t('verify.codeLabel')}
-						</Label>
-						{/* Digits run left to right in Arabic too. */}
-						<div dir="ltr" className="flex justify-center">
-							<Controller
-								control={control}
-								name="code"
-								render={({ field }) => (
-									<InputOTP
-										id="reset-code"
-										maxLength={CODE_LENGTH}
-										pattern={REGEXP_ONLY_DIGITS}
-										inputMode="numeric"
-										autoComplete="one-time-code"
-										autoFocus
-										value={field.value}
-										onChange={field.onChange}
-										onBlur={field.onBlur}
-										disabled={isSubmitting}>
-										<InputOTPGroup>
-											{Array.from({ length: CODE_LENGTH }, (_, i) => (
-												<InputOTPSlot
-													key={i}
-													index={i}
-													aria-invalid={error || errors.code ? true : undefined}
-													className="size-12 text-lg"
-												/>
-											))}
-										</InputOTPGroup>
-									</InputOTP>
-								)}
-							/>
-						</div>
-						{errors.code?.message && (
-							<p role="alert" className="text-center text-sm text-destructive">
-								{t(errors.code.message as never)}
-							</p>
-						)}
+				<div className="mb-4 grid gap-1.5">
+					<label htmlFor="reset-code" className="small text-center font-medium" style={{ color: 'var(--brand-primary-dark)' }}>
+						{t('verify.codeLabel')}
+					</label>
+					{/* Digits run left to right in Arabic too. */}
+					<div dir="ltr" className="flex justify-center">
+						<Controller
+							control={control}
+							name="code"
+							render={({ field }) => (
+								<InputOTP
+									id="reset-code"
+									maxLength={CODE_LENGTH}
+									pattern={REGEXP_ONLY_DIGITS}
+									inputMode="numeric"
+									autoComplete="one-time-code"
+									autoFocus
+									value={field.value}
+									onChange={field.onChange}
+									onBlur={field.onBlur}
+									disabled={isSubmitting}>
+									<InputOTPGroup>
+										{Array.from({ length: CODE_LENGTH }, (_, i) => (
+											<InputOTPSlot
+												key={i}
+												index={i}
+												aria-invalid={error || errors.code ? true : undefined}
+												className="size-12 text-lg"
+											/>
+										))}
+									</InputOTPGroup>
+								</InputOTP>
+							)}
+						/>
 					</div>
-
-					<FormField
-						id="reset-new-password"
-						type="password"
-						autoComplete="new-password"
-						label={t('account.newPassword')}
-						error={errors.newPassword?.message}
-						{...register('newPassword')}
-					/>
-					<FormField
-						id="reset-confirm-password"
-						type="password"
-						autoComplete="new-password"
-						label={t('register.confirmPassword')}
-						error={errors.confirmPassword?.message}
-						{...register('confirmPassword')}
-					/>
-					<p className="text-xs text-muted-foreground">{t('reset.signsOutOthers')}</p>
-
-					<Button type="submit" className="w-full" disabled={isSubmitting}>
-						{isSubmitting ? t('reset.submitting') : t('reset.submit')}
-					</Button>
-
-					<div className="space-y-2 text-center text-sm text-muted-foreground">
-						<p>
-							{t('verify.noCode')}{' '}
-							<Button
-								type="button"
-								variant="link"
-								className="h-auto p-0"
-								disabled={cooldown > 0 || resending}
-								onClick={() => void resend()}>
-								{cooldown > 0
-									? t('verify.resendIn', { seconds: cooldown })
-									: resending
-										? t('verify.resending')
-										: t('verify.resend')}
-							</Button>
+					{errors.code?.message && (
+						<p role="alert" className="err show center">
+							{t(errors.code.message as never)}
 						</p>
-						<p>
-							<Link
-								to={paths.login}
-								state={from ? { from } : undefined}
-								className="font-medium text-primary hover:underline">
-								{t('verify.backToLogin')}
-							</Link>
-						</p>
-					</div>
-				</form>
-			</CardContent>
-		</Card>
+					)}
+				</div>
+
+				<FormField
+					id="reset-new-password"
+					type="password"
+					autoComplete="new-password"
+					label={t('account.newPassword')}
+					error={errors.newPassword?.message}
+					{...register('newPassword')}
+				/>
+				<FormField
+					id="reset-confirm-password"
+					type="password"
+					autoComplete="new-password"
+					label={t('register.confirmPassword')}
+					error={errors.confirmPassword?.message}
+					{...register('confirmPassword')}
+				/>
+				<p className="small muted">{t('reset.signsOutOthers')}</p>
+
+				<button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg btn-block">
+					{isSubmitting ? t('reset.submitting') : t('reset.submit')}
+				</button>
+
+				<div className="small muted center space-y-2">
+					<p>
+						{t('verify.noCode')}{' '}
+						<button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-bold text-primary disabled:cursor-default disabled:opacity-60"
+							disabled={cooldown > 0 || resending}
+							onClick={() => void resend()}>
+							{cooldown > 0
+								? t('verify.resendIn', { seconds: cooldown })
+								: resending
+									? t('verify.resending')
+									: t('verify.resend')}
+						</button>
+					</p>
+					<p>
+						<Link to={paths.login} state={from ? { from } : undefined}>
+							{t('verify.backToLogin')}
+						</Link>
+					</p>
+				</div>
+			</form>
+		</>
 	);
 }

@@ -1,23 +1,23 @@
-import { BadgeCheck, Printer, Search, ShieldX } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { toast } from 'sonner';
 import { paths } from '@/routes/paths';
 import { ApiError } from '../api/client';
 import { verifyCertificate } from '../api/certificates';
 import CertificateCard from '../components/certificate/CertificateCard';
 import { ErrorBanner } from '../components/common/ErrorBanner';
 import { Skeleton } from '../components/feedback/Skeleton';
+import PageHead from '../components/site/PageHead';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useLocalize } from '../hooks/useLocalize';
 
 // Public page: type a certificate code (or open /verify/<code>, the address
 // printed on the certificate) and see whether it is genuine.
 export default function VerifyCertificatePage() {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const { l, lang } = useLocalize();
 	usePageTitle(t('certificate.title'));
 	const { code = '' } = useParams();
 	const navigate = useNavigate();
@@ -33,78 +33,124 @@ export default function VerifyCertificatePage() {
 		if (value) void navigate(paths.verifyCode(value));
 	};
 
+	const copyLink = async () => {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			toast.success(t('certificate.copied'));
+		} catch {
+			toast.error(window.location.href);
+		}
+	};
+
 	const notFound = result.error instanceof ApiError && result.error.status === 404;
+	const certificate = result.data;
+	const features = t('certificate.features', { returnObjects: true }) as { title: string; text: string }[];
 
 	return (
-		<section className="w-full max-w-4xl space-y-8 self-start px-1 py-6">
-			<header>
-				<span className="mb-4 block h-1 w-14 rounded-full bg-brand-secondary" />
-				<h1 className="text-3xl font-extrabold text-primary-dark md:text-4xl">
-					{t('certificate.title')}
-				</h1>
-				<p className="mt-3 text-muted-foreground">{t('certificate.sub')}</p>
-			</header>
+		<>
+			<div className="print:hidden">
+				<PageHead
+					title={t('certificate.title')}
+					sub={t('certificate.sub')}
+					crumbs={[{ label: t('certificate.title') }]}
+				/>
+			</div>
 
-			<form
-				onSubmit={submit}
-				className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-xs print:hidden">
-				<div className="grid min-w-64 flex-1 gap-1.5">
-					<Label htmlFor="certificate-code">{t('certificate.codeLabel')}</Label>
-					<Input
-						id="certificate-code"
-						dir="ltr"
-						autoComplete="off"
-						spellCheck={false}
-						value={input}
-						onChange={(e) => setInput(e.target.value)}
-						placeholder={t('certificate.codePlaceholder')}
-						className="text-start uppercase placeholder:normal-case"
-					/>
-				</div>
-				<Button type="submit" size="lg" disabled={!input.trim()}>
-					<Search className="size-4" aria-hidden />
-					{t('certificate.check')}
-				</Button>
-			</form>
+			<section className="section tight print:hidden">
+				<div className="container">
+					<div className="verify-box">
+						<form onSubmit={submit} noValidate>
+							<div className="form-row">
+								<label htmlFor="certificate-code">{t('certificate.codeLabel')}</label>
+								<input
+									type="text"
+									id="certificate-code"
+									dir="ltr"
+									autoComplete="off"
+									spellCheck={false}
+									value={input}
+									onChange={(e) => setInput(e.target.value)}
+									placeholder={t('certificate.codePlaceholder')}
+									style={{ textTransform: input ? 'uppercase' : undefined }}
+								/>
+								<span className="hint">{t('certificate.codeHint')}</span>
+							</div>
+							<button className="btn btn-primary btn-block" type="submit" disabled={!input.trim()}>
+								{t('certificate.check')}
+							</button>
+						</form>
 
-			{code !== '' && result.loading && !result.data && (
-				<div role="status" aria-label={t('certificate.checking')}>
-					<Skeleton className="h-96 w-full" />
-				</div>
-			)}
+						{code !== '' && result.loading && !certificate && (
+							<div role="status" aria-label={t('certificate.checking')} className="mt-4">
+								<Skeleton className="h-24 w-full" />
+							</div>
+						)}
+						{certificate && (
+							<div className="verify-result ok" role="status">
+								<h4 style={{ color: 'var(--brand-success)' }}>✓ {t('certificate.valid')}</h4>
+								<p className="small mb-0">{t('certificate.validSub')}</p>
+								<dl>
+									<dt>{t('certificate.dl.holder')}</dt>
+									<dd>
+										{lang === 'ar' ? certificate.holderNameAr || certificate.holderName : certificate.holderName}
+									</dd>
+									<dt>{t('certificate.dl.course')}</dt>
+									<dd>{l(certificate, 'courseTitle')}</dd>
+									<dt>{t('certificate.dl.issued')}</dt>
+									<dd>
+										{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(
+											new Date(certificate.issuedAt)
+										)}
+									</dd>
+									<dt>{t('certificate.dl.code')}</dt>
+									<dd dir="ltr" className="text-start">
+										{certificate.code}
+									</dd>
+								</dl>
+							</div>
+						)}
+						{!certificate && notFound && (
+							<div className="verify-result bad" role="alert">
+								<h4 style={{ color: 'var(--brand-danger)' }}>✕ {t('certificate.notFound')}</h4>
+							</div>
+						)}
+						{!certificate && result.error != null && !notFound && (
+							<div className="mt-4">
+								<ErrorBanner message={t('certificate.loadError')} />
+							</div>
+						)}
+					</div>
 
-			{result.data && (
-				<div className="space-y-6">
-					<div
-						role="status"
-						className="flex items-start gap-3 rounded-2xl bg-success-soft p-4 text-success-ink print:hidden">
-						<BadgeCheck className="mt-0.5 size-6 shrink-0" aria-hidden />
-						<div>
-							<p className="font-bold">{t('certificate.valid')}</p>
-							<p className="text-sm">{t('certificate.validSub')}</p>
+					{!certificate && (
+						<div className="grid grid-3 mt-8">
+							{features.map((f, i) => (
+								<div key={f.title} className="feature">
+									<div className="fi">{i + 1}</div>
+									<h3>{f.title}</h3>
+									<p>{f.text}</p>
+								</div>
+							))}
 						</div>
-					</div>
-					<CertificateCard certificate={result.data} />
-					<div className="flex justify-center print:hidden">
-						<Button type="button" variant="outline" onClick={() => window.print()}>
-							<Printer className="size-4" aria-hidden />
-							{t('certificate.print')}
-						</Button>
-					</div>
+					)}
 				</div>
-			)}
+			</section>
 
-			{!result.data && notFound && (
-				<div
-					role="alert"
-					className="flex items-start gap-3 rounded-2xl bg-danger-soft p-4 text-danger-ink">
-					<ShieldX className="mt-0.5 size-6 shrink-0" aria-hidden />
-					<p className="font-medium">{t('certificate.notFound')}</p>
-				</div>
+			{certificate && (
+				<section className="cert-page">
+					<div className="container">
+						<CertificateCard certificate={certificate} />
+						<div className="cert-actions">
+							<button type="button" className="btn btn-primary" onClick={() => window.print()}>
+								{t('certificate.print')}
+							</button>
+							<button type="button" className="btn btn-outline" onClick={() => void copyLink()}>
+								{t('certificate.copyLink')}
+							</button>
+						</div>
+						<p className="small muted center mt-4 print:hidden">{t('certificate.printHint')}</p>
+					</div>
+				</section>
 			)}
-			{!result.data && result.error != null && !notFound && (
-				<ErrorBanner message={t('certificate.loadError')} />
-			)}
-		</section>
+		</>
 	);
 }

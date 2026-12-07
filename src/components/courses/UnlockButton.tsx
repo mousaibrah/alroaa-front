@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { paths } from '@/routes/paths';
 import { startPayment } from '../../api/payments';
 
@@ -36,13 +35,12 @@ export default function UnlockButton({ courseId, price, className }: Props) {
 	};
 
 	return (
-		<Button
+		<button
 			type="button"
-			variant="gold"
 			onClick={() => void unlock()}
 			disabled={busy}
-			className={className}>
+			className={className ?? 'btn btn-gold'}>
 			{busy ? t('courses.unlocking') : t('courses.unlock', { price })}
-		</Button>
+		</button>
 	);
 }

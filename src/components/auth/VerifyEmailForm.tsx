@@ -4,15 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { paths } from '@/routes/paths';
 import { resendVerification } from '../../api/auth';
@@ -114,93 +105,83 @@ export default function VerifyEmailForm() {
 	};
 
 	return (
-		<Card className="mx-auto w-full max-w-md">
-			<CardHeader className="items-center text-center">
+		<>
+			<header className="mb-5 text-center">
 				<span className="mx-auto mb-2 grid size-14 place-items-center rounded-full bg-sand text-primary">
 					<MailCheck className="size-7" aria-hidden />
 				</span>
-				<CardTitle role="heading" aria-level={1} className="text-2xl font-bold">
-					{t('verify.title')}
-				</CardTitle>
-				<CardDescription>
+				<h1>{t('verify.title')}</h1>
+				<p className="muted small mb-0">
 					{t('verify.description', { length: CODE_LENGTH })}{' '}
 					<bdi dir="ltr" className="font-medium text-foreground">
 						{email}
 					</bdi>
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						void submit(code);
-					}}
-					noValidate
-					className="space-y-5">
-					{state.sessionEnded && (
-						<Alert>
-							<AlertDescription>{t('verify.sessionUnverified')}</AlertDescription>
-						</Alert>
-					)}
-					<ErrorBanner message={error ? t(error as never) : null} />
-
-					{/* Digits run left to right in Arabic too. */}
-					<div dir="ltr" className="flex justify-center">
-						<InputOTP
-							maxLength={CODE_LENGTH}
-							pattern={REGEXP_ONLY_DIGITS}
-							inputMode="numeric"
-							autoComplete="one-time-code"
-							autoFocus
-							aria-label={t('verify.codeLabel')}
-							value={code}
-							onChange={setCode}
-							onComplete={(value: string) => void submit(value)}
-							disabled={submitting}>
-							<InputOTPGroup>
-								{Array.from({ length: CODE_LENGTH }, (_, i) => (
-									<InputOTPSlot
-										key={i}
-										index={i}
-										aria-invalid={error ? true : undefined}
-										className="size-12 text-lg"
-									/>
-								))}
-							</InputOTPGroup>
-						</InputOTP>
+				</p>
+			</header>
+			<form
+				onSubmit={(e) => {
+					e.preventDefault();
+					void submit(code);
+				}}
+				noValidate
+				className="space-y-4">
+				{state.sessionEnded && (
+					<div role="status" className="panel small" style={{ background: '#fdf9ef', borderColor: '#e6dcc2' }}>
+						{t('verify.sessionUnverified')}
 					</div>
+				)}
+				<ErrorBanner message={error ? t(error as never) : null} />
 
-					<Button
-						type="submit"
-						className="w-full"
-						disabled={submitting || code.length !== CODE_LENGTH}>
-						{submitting ? t('verify.submitting') : t('verify.submit')}
-					</Button>
+				{/* Digits run left to right in Arabic too. */}
+				<div dir="ltr" className="flex justify-center">
+					<InputOTP
+						maxLength={CODE_LENGTH}
+						pattern={REGEXP_ONLY_DIGITS}
+						inputMode="numeric"
+						autoComplete="one-time-code"
+						autoFocus
+						aria-label={t('verify.codeLabel')}
+						value={code}
+						onChange={setCode}
+						onComplete={(value: string) => void submit(value)}
+						disabled={submitting}>
+						<InputOTPGroup>
+							{Array.from({ length: CODE_LENGTH }, (_, i) => (
+								<InputOTPSlot
+									key={i}
+									index={i}
+									aria-invalid={error ? true : undefined}
+									className="size-12 text-lg"
+								/>
+							))}
+						</InputOTPGroup>
+					</InputOTP>
+				</div>
 
-					<div className="space-y-2 text-center text-sm text-muted-foreground">
-						<p>
-							{t('verify.noCode')}{' '}
-							<Button
-								type="button"
-								variant="link"
-								className="h-auto p-0"
-								disabled={cooldown > 0 || resending}
-								onClick={() => void resend()}>
-								{cooldown > 0
-									? t('verify.resendIn', { seconds: cooldown })
-									: resending
-										? t('verify.resending')
-										: t('verify.resend')}
-							</Button>
-						</p>
-						<p>
-							<Link to={paths.login} className="font-medium text-primary hover:underline">
-								{t('verify.backToLogin')}
-							</Link>
-						</p>
-					</div>
-				</form>
-			</CardContent>
-		</Card>
+				<button type="submit" disabled={submitting || code.length !== CODE_LENGTH} className="btn btn-primary btn-lg btn-block">
+					{submitting ? t('verify.submitting') : t('verify.submit')}
+				</button>
+
+				<div className="small muted center space-y-2">
+					<p>
+						{t('verify.noCode')}{' '}
+						<button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-bold text-primary disabled:cursor-default disabled:opacity-60"
+							disabled={cooldown > 0 || resending}
+							onClick={() => void resend()}>
+							{cooldown > 0
+								? t('verify.resendIn', { seconds: cooldown })
+								: resending
+									? t('verify.resending')
+									: t('verify.resend')}
+						</button>
+					</p>
+					<p>
+						<Link to={paths.login}>
+							{t('verify.backToLogin')}
+						</Link>
+					</p>
+				</div>
+			</form>
+		</>
 	);
 }
