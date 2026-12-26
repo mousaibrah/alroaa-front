@@ -1,31 +1,17 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
-import { startExam } from '../../api/attempts';
+import { Link } from 'react-router-dom';
 import type { CourseExam } from '../../types/courses';
 import { Permission } from '../../auth/permissions';
 import { useAuth } from '../../auth/useAuth';
 import { CheckIcon, LockIcon } from './Icons';
 import { paths } from '@/routes/paths';
-import { toast } from 'sonner';
+import { useStartExam } from '../../hooks/useStartExam';
 import { useLocalize } from '../../hooks/useLocalize';
 
 function ExamRow({ exam, canTake }: { exam: CourseExam; canTake: boolean }) {
 	const { t } = useTranslation();
 	const { l } = useLocalize();
-	const navigate = useNavigate();
-	const [busy, setBusy] = useState(false);
-
-	const start = async () => {
-		setBusy(true);
-		try {
-			const attempt = await startExam(exam.id);
-			void navigate(paths.attempt(attempt.id));
-		} catch {
-			toast.error(t('exam.startError'));
-			setBusy(false);
-		}
-	};
+	const { start, busy } = useStartExam(exam.id);
 
 	const label = exam.inProgress
 		? t('exam.resumeExam')

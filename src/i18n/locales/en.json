@@ -232,7 +232,7 @@
 		"progress": "{{done}} of {{total}} lessons completed",
 		"exams": "Exams",
 		"examMinutes": "{{minutes}} min",
-		"examLocked": "Complete all lessons to unlock this exam.",
+		"examLocked": "Complete all lessons and pass their quizzes to unlock this exam.",
 		"examUnlocked": "Unlocked",
 		"examMeta_one": "{{count}} question · passing score {{passing}}",
 		"examMeta_other": "{{count}} questions · passing score {{passing}}",
@@ -476,7 +476,14 @@
 				"passingTooHigh": "Passing score ({{passing}}) is higher than the total points ({{total}})."
 			},
 			"summary_one": "{{count}} question · passing score {{passing}}",
-			"summary_other": "{{count}} questions · passing score {{passing}}"
+			"summary_other": "{{count}} questions · passing score {{passing}}",
+			"attachTo": "Attach the exam to",
+			"attachCourse": "The whole program (final exam)",
+			"attachLesson": "Lesson {{lesson}}",
+			"courseBadge": "Final exam",
+			"lessonBadge": "Lesson {{lesson}}",
+			"noQuestionsShort": "no questions",
+			"kindsHint": "A lesson exam must be passed to open the next lesson; failing it means watching the lesson again. A final exam opens once every lesson is done. Each lesson can have one exam."
 		},
 		"upload": {
 			"drop": {
@@ -1610,5 +1617,26 @@
 		"submitting": "Saving...",
 		"success": "Your password was changed. Welcome back!",
 		"signsOutOthers": "This signs you out on every other device."
+	},
+	"lessonExam": {
+		"label": "Lesson quiz",
+		"tag": "Quiz",
+		"start": "Take the lesson quiz",
+		"retake": "Retake the quiz",
+		"watchFirst": "Watch the lesson to the end to unlock its quiz. Pass the quiz to open the next lesson.",
+		"readFirst": "Finish the lesson and mark it as complete to unlock its quiz. Pass the quiz to open the next lesson.",
+		"rewatchVideo": "You did not pass the quiz. Watch the lesson again to the end, then retake it.",
+		"rewatchText": "You did not pass the quiz. Go through the lesson again and mark it as complete, then retake it.",
+		"ready": "Pass this quiz to open the next lesson.",
+		"readyRetake": "The lesson is done again: you can retake the quiz now.",
+		"inProgress": "You have an unfinished attempt: resume it before the time runs out.",
+		"passed": "Quiz passed.",
+		"passedNext": "Quiz passed: the next lesson is open.",
+		"nowOpen": "Lesson complete. Pass its quiz to open the next lesson.",
+		"failedNotice": "To take this quiz again, watch the lesson again first.",
+		"rewatch": "Watch the lesson again",
+		"continue": "Continue to the next lesson",
+		"includes_one": "A quiz after 1 lesson",
+		"includes_other": "Quizzes after {{count}} lessons"
 	}
 }

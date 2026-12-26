@@ -12,5 +12,8 @@ export interface ProgressResult {
 	completed: boolean;
 	newlyCompleted: boolean;
 	unlockedLessonId: number | null;
+	// Watched, but the lesson's exam must be passed to open the next lesson.
+	examRequired: boolean;
+	examId: number | null;
 	courseCompleted: boolean;
 }

@@ -25,7 +25,9 @@ export const paths = {
 	service: (id: string) => `/services#${id}`,
 	course: (id: number | string) => `/courses/${id}`,
 	// The lessons player of a program (the overview is `course`).
-	learn: (id: number | string) => `/courses/${id}/learn`,
+	// `lesson` opens that lesson (when it is open to the learner).
+	learn: (id: number | string, lesson?: number) =>
+		`/courses/${id}/learn${lesson ? `?lesson=${lesson}` : ''}`,
 	adminCourse: (id: number | string) => `/admin/courses/${id}`,
 	attempt: (id: number | string) => `/attempts/${id}`,
 	checkout: (id: number | string) => `/checkout/${id}`,

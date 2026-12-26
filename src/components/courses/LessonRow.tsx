@@ -22,8 +22,10 @@ export default function LessonRow({ lesson, number, state, tag, active, onSelect
 	const { l } = useLocalize();
 
 	const gated = state !== 'open';
+	// Done once watched and, when it has an exam, the exam is passed.
+	const done = lesson.completed && (!lesson.exam || lesson.exam.passed);
 	const classes = ['ls-item', 'w-full', 'text-start'];
-	if (lesson.completed && !gated) classes.push('done');
+	if (done && !gated) classes.push('done');
 	if (active) classes.push('on');
 
 	return (
@@ -36,12 +38,17 @@ export default function LessonRow({ lesson, number, state, tag, active, onSelect
 				className={classes.join(' ')}
 				style={state === 'locked' ? { cursor: 'not-allowed', color: 'var(--ink-soft)' } : undefined}>
 				<span className="num" aria-hidden>
-					{gated ? '🔒' : lesson.completed ? '✓' : number}
+					{gated ? '🔒' : done ? '✓' : number}
 				</span>
 				<span style={{ flex: 1 }}>
 					{l(lesson, 'title')}
 					{gated && <span className="sr-only"> ({t('courses.locked')})</span>}
 				</span>
+				{lesson.exam && (
+					<span className={lesson.exam.passed ? 'tag green' : 'tag'} title={t('lessonExam.label')}>
+						{t('lessonExam.tag')}
+					</span>
+				)}
 				{tag === 'free' && <span className="tag green">{t('courses.preview')}</span>}
 				{tag === 'paid' && gated && <span className="tag gold">{t('courses.paidTag')}</span>}
 				<span className="dur">{formatDuration(lesson.durationSec)}</span>

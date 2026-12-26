@@ -21,6 +21,7 @@ export default function ExamResult({ result }: { result: AttemptResult }) {
 
 	const percent = result.maxScore === 0 ? 0 : Math.round((result.score / result.maxScore) * 100);
 	const expired = result.status === 'expired';
+	const isLessonExam = result.lessonId != null;
 
 	const retake = async () => {
 		setBusy(true);
@@ -76,14 +77,35 @@ export default function ExamResult({ result }: { result: AttemptResult }) {
 				</Reveal>
 			)}
 
+			{isLessonExam && !result.passed && (
+				<p role="status" className="text-sm font-medium text-foreground">
+					{t('lessonExam.failedNotice')}
+				</p>
+			)}
+
 			<div className="flex flex-wrap items-center gap-3">
 				<Button asChild variant="outline">
 					<Link to={paths.course(result.courseId)}>{t('exam.backToCourse')}</Link>
 				</Button>
-				{!result.passed && (
-					<Button type="button" onClick={() => void retake()} disabled={busy}>
-						{busy ? t('exam.starting') : t('exam.retake')}
+				{isLessonExam ? (
+					// A lesson exam: a fail means watching the lesson again before the
+					// next try; a pass opens the next lesson.
+					<Button asChild>
+						<Link
+							to={
+								result.passed
+									? paths.learn(result.courseId)
+									: paths.learn(result.courseId, result.lessonId ?? undefined)
+							}>
+							{result.passed ? t('lessonExam.continue') : t('lessonExam.rewatch')}
+						</Link>
 					</Button>
+				) : (
+					!result.passed && (
+						<Button type="button" onClick={() => void retake()} disabled={busy}>
+							{busy ? t('exam.starting') : t('exam.retake')}
+						</Button>
+					)
 				)}
 			</div>
 

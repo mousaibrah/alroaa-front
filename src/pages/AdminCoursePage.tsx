@@ -130,7 +130,7 @@ export default function AdminCoursePage() {
 							<CurriculumTab course={course} reload={reload} />
 						</TabsContent>
 						<TabsContent value="exams">
-							<ExamsTab courseId={course.id} />
+							<ExamsTab courseId={course.id} sections={course.sections} />
 						</TabsContent>
 					</Tabs>
 				</div>

@@ -206,6 +206,12 @@ export default function CurriculumTab({ course, reload }: Props) {
 													{t('courses.preview')}
 												</Badge>
 											)}
+											{lesson.exam && (
+												<Badge variant="secondary" className="ms-2" title={l(lesson.exam, 'title')}>
+													{t('lessonExam.tag')}
+													{lesson.exam.questionCount === 0 && ` · ${t('admin.exam.noQuestionsShort')}`}
+												</Badge>
+											)}
 										</span>
 										<Button
 											type="button"

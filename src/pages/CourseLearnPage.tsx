@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { ApiError } from '../api/client';
 import { getCourse } from '../api/courses';
 import type { Lesson } from '../types/courses';
@@ -9,6 +10,7 @@ import { useAuth } from '../auth/useAuth';
 import EnrollButton from '../components/courses/EnrollButton';
 import ExamList from '../components/courses/ExamList';
 import { formatPrice } from '../utils/format';
+import LessonExam from '../components/courses/LessonExam';
 import LessonGate from '../components/courses/LessonGate';
 import LessonPlayer from '../components/courses/LessonPlayer';
 import LessonRow from '../components/courses/LessonRow';
@@ -26,7 +28,10 @@ export default function CourseLearnPage() {
 	const { id } = useParams();
 	const courseId = Number(id);
 	const { user, role, hasPermission } = useAuth();
-	const [selectedId, setSelectedId] = useState<number | null>(null);
+	// ?lesson= opens that lesson (e.g. "watch the lesson again" after a failed
+	// lesson exam).
+	const [searchParams] = useSearchParams();
+	const [selectedId, setSelectedId] = useState<number | null>(() => Number(searchParams.get('lesson')) || null);
 
 	const {
 		data: course,
@@ -68,10 +73,12 @@ export default function CourseLearnPage() {
 		l.locked ? 'locked' : !course.hasAccess ? 'enroll' : l.paymentRequired ? 'payment' : 'open';
 	const tagOf = (l: Lesson) => (isFree ? null : l.isPreview ? 'free' : 'paid');
 
-	const completedCount = lessons.filter((l) => l.completed).length;
+	// Done = watched, and its exam (if any) passed: what opens the next lesson.
+	const cleared = (l: Lesson) => l.completed && (!l.exam || l.exam.passed);
+	const completedCount = lessons.filter(cleared).length;
 	const percent = lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0;
 	const defaultLesson =
-		lessons.find((l) => stateOf(l) === 'open' && !l.completed) ??
+		lessons.find((l) => stateOf(l) === 'open' && !cleared(l)) ??
 		lessons.find((l) => stateOf(l) === 'payment') ??
 		lessons.find((l) => stateOf(l) === 'open') ??
 		lessons.find((l) => stateOf(l) !== 'locked');
@@ -142,10 +149,12 @@ export default function CourseLearnPage() {
 								onNext={neighbour(1)}
 								onProgress={(result) => {
 									// Completing a lesson unlocks the next one: refetch to get its
-									// content, then move on to it.
+									// content, then move on to it. A lesson with an exam stays on
+									// screen: its exam opens the next lesson.
 									if (result.newlyCompleted) {
 										reload();
-										if (result.unlockedLessonId) setSelectedId(result.unlockedLessonId);
+										if (result.examRequired) toast.info(t('lessonExam.nowOpen'));
+										else if (result.unlockedLessonId) setSelectedId(result.unlockedLessonId);
 									}
 								}}
 							/>
@@ -153,6 +162,16 @@ export default function CourseLearnPage() {
 							<div className="empty">
 								<p className="muted mb-0">{t('courses.nothingToPlay')}</p>
 							</div>
+						)}
+
+						{active?.exam && activeState === 'open' && (
+							<LessonExam
+								key={active.exam.id}
+								exam={active.exam}
+								lessonType={active.lessonType}
+								isLearner={isLearner}
+								hasNext={activeIndex < lessons.length - 1}
+							/>
 						)}
 
 						{course.exams.length > 0 && (

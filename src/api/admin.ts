@@ -54,7 +54,12 @@ export const reorderLessons = (sectionId: number, ids: number[]) =>
 
 export const listExams = (courseId: number, signal?: AbortSignal) =>
 	request<ExamSummary[]>(endpoints.courseExams(courseId), { signal });
-export const createExam = (courseId: number, data: { titleEn: string; titleAr: string }) =>
+// With lessonId the exam belongs to that lesson (one per lesson); without it,
+// it is a course (final) exam.
+export const createExam = (
+	courseId: number,
+	data: { titleEn: string; titleAr: string; lessonId?: number }
+) =>
 	request<Exam>(endpoints.courseExams(courseId), { method: 'POST', body: data });
 export const getExam = (id: number, signal?: AbortSignal) =>
 	request<Exam>(endpoints.exam(id), { signal });

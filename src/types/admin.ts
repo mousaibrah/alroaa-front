@@ -74,11 +74,16 @@ export interface ExamSummary {
 	passingScore: number;
 	durationSec: number | null;
 	questionCount: number;
+	// The lesson of a lesson exam; null for a course (final) exam.
+	lessonId: number | null;
+	lessonTitleEn: string | null;
+	lessonTitleAr: string | null;
 }
 
 export interface Exam {
 	id: number;
 	courseId: number;
+	lessonId: number | null;
 	titleEn: string;
 	titleAr: string;
 	descriptionEn: string | null;

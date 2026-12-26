@@ -46,8 +46,12 @@ export interface Lesson {
 	isPreview: boolean;
 	progressSec: number;
 	completed: boolean;
-	// True for enrolled learners until the previous lesson is completed.
+	// True for enrolled learners until the previous lesson is completed and,
+	// when it has an exam, that exam is passed.
 	locked: boolean;
+	// The lesson's exam: passing it opens the next lesson. Failing it resets
+	// the lesson (completed false, progress 0) and it must be watched again.
+	exam: CourseExam | null;
 	// Enrolled, but this lesson is paid content and the course isn't paid yet.
 	paymentRequired: boolean;
 	// The learner may watch it now: ask GET /lessons/:id/playback for the URL.
@@ -79,7 +83,8 @@ export interface CourseExam {
 	passingScore: number;
 	durationSec: number | null;
 	questionCount: number;
-	// True until the learner is enrolled and has completed every lesson.
+	// A final exam: true until the learner is enrolled and every lesson is done
+	// with its exam passed. A lesson exam: true until the lesson is watched.
 	locked: boolean;
 	// The learner's own results (zero/false for authors and admins).
 	attempts: number;

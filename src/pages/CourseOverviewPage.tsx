@@ -155,6 +155,9 @@ export default function CourseOverviewPage() {
 	);
 
 	const tabKeys: Tab[] = ['overview', 'content', ...(course.exams.length > 0 ? (['exams'] as const) : [])];
+	// Lessons with their own exam (passing it opens the next lesson).
+	const lessonExamCount = lessons.filter((l) => l.exam).length;
+	const hasExams = course.exams.length > 0 || lessonExamCount > 0;
 	const before = t('courses.before.items', { returnObjects: true }) as string[];
 
 	return (
@@ -174,7 +177,7 @@ export default function CourseOverviewPage() {
 							<span>{isFree ? t('courses.free') : t('courses.paidTag')}</span>
 							{isLearner && <span>{t('courses.enrolledBadge')}</span>}
 							{course.status !== 'published' && <span>{t(`courses.status.${course.status}`)}</span>}
-							{course.exams.length > 0 && <span>{t('courses.includes.certificate')}</span>}
+							{hasExams && <span>{t('courses.includes.certificate')}</span>}
 						</div>
 						<h1>{title}</h1>
 						{description && <p className="ch-sub">{description}</p>}
@@ -218,8 +221,9 @@ export default function CourseOverviewPage() {
 							{lessons.length > 0 && (
 								<li>{t('courses.includes.lessons', { count: lessons.length, sections: course.sections.length })}</li>
 							)}
+							{lessonExamCount > 0 && <li>{t('lessonExam.includes', { count: lessonExamCount })}</li>}
 							{course.exams.length > 0 && <li>{t('courses.includes.exam')}</li>}
-							{course.exams.length > 0 && <li>{t('courses.includes.certificate')}</li>}
+							{hasExams && <li>{t('courses.includes.certificate')}</li>}
 							<li>{t('courses.includes.anywhere')}</li>
 						</ul>
 					</div>
@@ -329,6 +333,11 @@ export default function CourseOverviewPage() {
 																			{lesson.completed ? '✓' : lesson.lessonType === 'video' ? '▶' : '≡'}
 																		</span>
 																		<span className="lr-t">{l(lesson, 'title')}</span>
+																		{lesson.exam && (
+																			<span className={lesson.exam.passed ? 'tag green' : 'tag'}>
+																				{t('lessonExam.tag')}
+																			</span>
+																		)}
 																		{!isFree && lesson.isPreview && (
 																			<span className="lr-free">{t('courses.preview')}</span>
 																		)}

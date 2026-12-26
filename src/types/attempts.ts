@@ -10,6 +10,8 @@ export interface OpenAttempt {
 	status: 'in_progress';
 	examId: number;
 	courseId: number;
+	// Set for a lesson exam, null for a course (final) exam.
+	lessonId: number | null;
 	examTitleEn: string;
 	examTitleAr: string;
 	passingScore: number;
@@ -52,6 +54,9 @@ export interface AttemptResult {
 	status: 'submitted' | 'expired';
 	examId: number;
 	courseId: number;
+	// Set for a lesson exam: a fail means watching that lesson again (it can't
+	// be retaken straight away), a pass opens the next lesson.
+	lessonId: number | null;
 	examTitleEn: string;
 	examTitleAr: string;
 	passingScore: number;
